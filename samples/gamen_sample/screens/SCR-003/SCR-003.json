@@ -1,0 +1,58 @@
+{
+  "screenId": "SCR-003",
+  "screenName": "ユーザー登録",
+  "captures": [
+    {
+      "captureId": "01",
+      "title": "登録ボタン押下前",
+      "image": "SCR-003-01.png"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "name": "ユーザー名",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "ユーザー名のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 18,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "メールアドレス",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "メールアドレスのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 52,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "登録",
+      "type": "ボタン",
+      "required": "－",
+      "length": "－",
+      "desc": "登録のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 84,
+          "y": 32
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "screenId": "SCR-002",
+  "screenName": "ユーザー一覧",
+  "captures": [
+    {
+      "captureId": "01",
+      "title": "検索ボタン押下前",
+      "image": "SCR-002-01.png"
+    },
+    {
+      "captureId": "02",
+      "title": "検索ボタン押下後",
+      "image": "SCR-002-02.png"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "name": "ユーザー名",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "ユーザー名のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 18,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "状態",
+      "type": "セレクト",
+      "required": "－",
+      "length": "－",
+      "desc": "状態のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 52,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "検索",
+      "type": "ボタン",
+      "required": "－",
+      "length": "－",
+      "desc": "検索のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 84,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "name": "検索結果一覧",
+      "type": "テーブル",
+      "required": "－",
+      "length": "－",
+      "desc": "検索結果一覧のサンプル項目",
+      "markers": [
+        {
+          "captureId": "02",
+          "x": 47,
+          "y": 64
+        }
+      ]
+    }
+  ]
+}

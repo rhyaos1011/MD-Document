@@ -1,0 +1,58 @@
+{
+  "screenId": "SCR-001",
+  "screenName": "ログイン画面",
+  "captures": [
+    {
+      "captureId": "01",
+      "title": "ログイン画面",
+      "image": "SCR-001-01.png"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "name": "ユーザーID",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "ユーザーIDのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 18,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "パスワード",
+      "type": "パスワード",
+      "required": "－",
+      "length": "－",
+      "desc": "パスワードのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 52,
+          "y": 32
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "ログイン",
+      "type": "ボタン",
+      "required": "－",
+      "length": "－",
+      "desc": "ログインのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 84,
+          "y": 32
+        }
+      ]
+    }
+  ]
+}
