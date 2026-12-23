@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計書目次</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
+main{max-width:1500px;margin:auto}
+h1{font-size:23px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+.lead{color:#63788d;margin:0 0 14px}
+.card{background:white;border:1px solid #d6e1ed;border-radius:11px;padding:17px;margin:15px 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+button,.pick{font:inherit;border:1px solid #adc3db;border-radius:7px;padding:9px;background:white;color:#194d82;cursor:pointer}
+.pick:hover,button:hover:not(:disabled){background:#eef5ff}
+.pick input{display:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.active{background:#1c62a3;color:white}
+.muted{color:#63788d}
+.hidden{display:none!important}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.item{border:1px solid #d6e1ed;border-radius:9px;padding:14px;background:#f8fbff}
+.item p{margin:0 0 10px;color:#63788d}
+.item.off{opacity:.6}
+#frames iframe{width:100%;height:calc(100vh - 250px);min-height:520px;border:1px solid #d6e1ed;border-radius:8px;background:white}
+label.opt{display:flex;align-items:center;gap:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>設計書目次</h1>
+<p class="lead">最初に設計書フォルダーを1回だけ選択します。各ビューアには、選択したフォルダーの内容が引き継がれます。</p>
+
+<div class="bar">
+  <label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label>
+  <span id="folderStatus" class="muted">フォルダー未選択</span>
+</div>
+<div class="bar">
+  <span>表示方法</span>
+  <label class="opt"><input type="radio" name="mode" value="embed" checked> このページ内にタブで表示</label>
+  <label class="opt"><input type="radio" name="mode" value="tab"> 新しいタブで開く</label>
+</div>
+
+<section class="card">
+  <h2>設計書ビューア</h2>
+  <div id="toc" class="toc"></div>
+</section>
+
+<section id="stage" class="card hidden">
+  <div id="tabs" class="bar"></div>
+  <div id="frames"></div>
+</section>
+</main>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+
+// 設計書の種類ごとのビューアと、選択したフォルダーから見つける方法
+const VIEWERS=[
+  {id:'screen',name:'画面設計書',url:'gamen_sample/screen-design.html',
+   detect:es=>{const s=new Set();for(const e of es){const m=e.path.match(/screens\/(SCR-\d{3})\/[^/]+\.json$/);if(m)s.add(m[1])}return s.size?s.size+'画面':''}},
+  {id:'crud',name:'CRUD図',url:'crud_sample/crud-viewer.html',
+   detect:es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?'crud.md を検出':''},
+  {id:'er',name:'ER図',url:'er_sample/er-viewer.html',
+   detect:es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?'er-relations.md を検出':''}
+];
+
+let entries=[];            // 選択したフォルダー内の {path, file}
+const frames=new Map();    // 設計書の種類ID -> iframe
+const tabButtons=new Map();
+const opened=new Set();    // 新しいタブで開いたウィンドウ
+
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+
+function resetStage(){
+  for(const f of frames.values())f.remove();
+  frames.clear();tabButtons.clear();
+  $('tabs').replaceChildren();
+  $('stage').classList.add('hidden');
+}
+
+function renderToc(){
+  $('toc').replaceChildren();
+  for(const v of VIEWERS){
+    const detail=entries.length?v.detect(entries):'';
+    const item=document.createElement('div');item.className='item'+(detail?'':' off');
+    const h=document.createElement('h3');h.textContent=v.name;
+    const p=document.createElement('p');p.textContent=entries.length?(detail||'対象ファイルが見つかりません'):'フォルダーを選択してください';
+    const b=document.createElement('button');b.textContent='開く';b.disabled=!detail;
+    b.onclick=()=>open(v);
+    item.append(h,p,b);$('toc').append(item);
+  }
+}
+
+function open(v){
+  if(mode()==='embed'){showTab(v);return}
+  const w=window.open(v.url,'_blank');
+  if(w)opened.add(w);else alert('新しいタブを開けませんでした。ポップアップがブロックされていないか確認してください。');
+}
+
+function showTab(v){
+  $('stage').classList.remove('hidden');
+  if(!frames.has(v.id)){
+    const f=document.createElement('iframe');f.src=v.url;f.title=v.name;
+    $('frames').append(f);frames.set(v.id,f);
+    const t=document.createElement('button');t.textContent=v.name;t.onclick=()=>showTab(v);
+    $('tabs').append(t);tabButtons.set(v.id,t);
+  }
+  for(const [id,f] of frames)f.classList.toggle('hidden',id!==v.id);
+  for(const [id,t] of tabButtons)t.classList.toggle('active',id===v.id);
+}
+
+// ビューアから「準備できた」と通知が来たら、選択済みのフォルダーを渡す
+addEventListener('message',ev=>{
+  if(ev.data&&ev.data.type==='viewer-ready'&&entries.length&&ev.source)
+    ev.source.postMessage({type:'folder-files',entries},'*');
+});
+
+$('folder').onchange=e=>{
+  entries=[...e.target.files].map(f=>({path:(f.webkitRelativePath||f.name).replace(/\\/g,'/'),file:f}));
+  $('folderStatus').textContent=entries.length?entries.length+'ファイル選択済':'フォルダー未選択';
+  resetStage();
+  for(const w of [...opened]){if(w.closed)opened.delete(w);else w.postMessage({type:'folder-files',entries},'*')}
+  renderToc();
+};
+
+renderToc();
+})();
+</script>
+</body>
+</html>
