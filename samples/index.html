@@ -55,17 +55,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 
-// 設計書の種類。cat=工程、grp=分類（仮）。url が空の種類はビューア未作成。
-// list(entries) は、フォルダー内から開ける設計書を {id,label} の配列で返す（個別に開けるものだけ id を持つ）。
-const VIEWERS=[
-  {id:'func',cat:'基本設計',grp:'全体',name:'機能一覧',url:''},
-  {id:'crud',cat:'基本設計',grp:'全体',name:'CRUD図',url:'crud_sample/crud-viewer.html',
+// ビューアの実装。キーは toc.md の「ビューア」列に書く名前。
+// url は目次HTMLからの相対パス。list(entries) は、フォルダー内から開ける設計書を {id,label} の配列で返す。
+const IMPL={
+  crud:{url:'crud_sample/crud-viewer.html',
    list:async es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?[{label:'CRUD図（全体）'}]:[]},
-  {id:'er',cat:'基本設計',grp:'DB',name:'ER図',url:'er_sample/er-viewer.html',
+  er:{url:'er_sample/er-viewer.html',
    list:async es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?[{label:'ER図（全体）'}]:[]},
-  {id:'msg',cat:'基本設計',grp:'共通',name:'メッセージ一覧',url:''},
-  {id:'code',cat:'基本設計',grp:'共通',name:'コード定義',url:''},
-  {id:'screen',cat:'詳細設計',grp:'画面',name:'画面設計書',url:'gamen_sample/screen-design.html',idParam:'id',
+  screen:{url:'gamen_sample/screen-design.html',idParam:'id',
    list:async es=>{
      const out=[];
      for(const e of es){
@@ -74,60 +71,84 @@ const VIEWERS=[
        out.push({id:m[1],label:name});
      }
      return out.sort((a,b)=>a.id<b.id?-1:1);
-   }},
-  {id:'report',cat:'詳細設計',grp:'画面',name:'帳票設計書',url:''},
-  {id:'table',cat:'詳細設計',grp:'DB',name:'テーブル定義書',url:''},
-  {id:'api',cat:'詳細設計',grp:'外部IF',name:'API詳細設計書',url:''},
-  {id:'batch',cat:'詳細設計',grp:'外部IF',name:'バッチ詳細設計書',url:''}
+   }}
+};
+
+// toc.md が無いときに使う既定のメニュー。[工程, 分類, 設計書名, ビューア]
+const DEFAULT_MENU=[
+  ['基本設計','全体','機能一覧',''],['基本設計','全体','CRUD図','crud'],
+  ['基本設計','DB','ER図','er'],
+  ['基本設計','共通','メッセージ一覧',''],['基本設計','共通','コード定義',''],
+  ['詳細設計','画面','画面設計書','screen'],['詳細設計','画面','帳票設計書',''],
+  ['詳細設計','DB','テーブル定義書',''],
+  ['詳細設計','外部IF','API詳細設計書',''],['詳細設計','外部IF','バッチ詳細設計書','']
 ];
 
+// toc.md（MDの表）を読む。列は 工程｜分類｜設計書名｜ビューア。工程・分類が空欄なら上の行と同じ。
+function parseMenu(text){
+  const rows=[];let cat='',grp='',head=true;
+  for(const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
+    const t=line.trim();if(!t.startsWith('|'))continue;
+    const c=t.replace(/^\||\|$/g,'').split('|').map(s=>s.trim());
+    if(c.every(s=>/^:?-+:?$/.test(s)))continue;           // 区切り行
+    if(head){head=false;continue}                          // 見出し行
+    if(c[0])cat=c[0];if(c[1])grp=c[1];
+    if(c[2])rows.push([cat,grp,c[2],(c[3]||'').replace(/^[-－—]$/,'')]);
+  }
+  return rows;
+}
+
+let menu=DEFAULT_MENU.map(r=>mk(r));
+function mk([cat,grp,name,viewer]){return {cat,grp,name,viewer,impl:IMPL[viewer]||null}}
+
 let entries=[];                 // 選択したフォルダー内の {path, file}
-const found=new Map();          // 種類ID -> 開ける設計書の配列
-let selected='screen';
+const found=new Map();          // ビューア名 -> 開ける設計書の配列
+let selected=menu.findIndex(m=>m.viewer==='screen');
 const opened=new Set();         // 開いたウィンドウ（フォルダー再選択時に再送する）
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
 function renderNav(){
   const nav=$('nav');nav.replaceChildren();
-  let cat='',grp='';
-  for(const v of VIEWERS){
-    if(v.cat!==cat){cat=v.cat;grp='';nav.append(el('h3',cat))}
-    if(v.grp!==grp){grp=v.grp;nav.append(el('h4',grp))}
-    const n=found.get(v.id);
-    const off=!v.url||(entries.length&&!(n&&n.length));
-    const i=el('div',null,'i'+(v.id===selected?' sel':'')+(off?' off':''));
-    i.append(el('span',v.name),el('span',!v.url?'準備中':entries.length?(n&&n.length?n.length:'−'):'','muted'));
-    if(v.url)i.onclick=()=>{selected=v.id;renderNav();renderDetail()};
+  let cat=null,grp=null;
+  menu.forEach((v,idx)=>{
+    if(v.cat!==cat){cat=v.cat;grp=null;nav.append(el('h3',cat||'（工程なし）'))}
+    if(v.grp!==grp){grp=v.grp;if(grp)nav.append(el('h4',grp))}
+    const n=found.get(v.viewer);
+    const off=!v.impl||(entries.length&&!(n&&n.length));
+    const i=el('div',null,'i'+(idx===selected?' sel':'')+(off?' off':''));
+    i.append(el('span',v.name),el('span',!v.impl?'準備中':entries.length?(n&&n.length?n.length:'−'):'','muted'));
+    if(v.impl)i.onclick=()=>{selected=idx;renderNav();renderDetail()};
     nav.append(i);
-  }
+  });
 }
 
 function renderDetail(){
   const d=$('detail');d.replaceChildren();
-  const v=VIEWERS.find(x=>x.id===selected);
-  d.append(el('h2',v.name),el('p',v.cat+' › '+v.grp,'muted'));
-  if(!v.url){d.append(el('p','この設計書のビューアは未作成です。'));return}
+  const v=menu[selected];
+  if(!v){d.append(el('p','左のメニューから設計書を選んでください。'));return}
+  d.append(el('h2',v.name),el('p',[v.cat,v.grp].filter(Boolean).join(' › '),'muted'));
+  if(!v.impl){d.append(el('p',v.viewer?'ビューア「'+v.viewer+'」は未登録です（toc.md の表記を確認してください）。':'この設計書のビューアは未作成です。'));return}
   if(!entries.length){d.append(el('p','先に設計書フォルダーを選択してください。'));return}
-  const list=found.get(v.id)||[];
+  const list=found.get(v.viewer)||[];
   if(!list.length){d.append(el('p','選択したフォルダーに対象ファイルが見つかりません。'));return}
   for(const it of list){
     const r=el('div',null,'row');
     if(it.id)r.append(el('span',it.id,'badge'));
     r.append(el('div',it.label,'grow'));
     const b=el('button','開く ↗','sm');
-    b.onclick=()=>openViewer(v,it.id);
+    b.onclick=()=>openViewer(v.impl,it.id);
     r.append(b);d.append(r);
   }
-  if(v.idParam&&list.length>1){
+  if(v.impl.idParam&&list.length>1){
     const b=el('button','先頭から開く（ビューア内で切り替え）','sm');
-    b.onclick=()=>openViewer(v);
+    b.onclick=()=>openViewer(v.impl);
     const r=el('div',null,'row');r.append(b);d.append(r);
   }
 }
 
-function openViewer(v,id){
-  const url=v.url+(id&&v.idParam?'?'+v.idParam+'='+encodeURIComponent(id):'');
+function openViewer(impl,id){
+  const url=impl.url+(id&&impl.idParam?'?'+impl.idParam+'='+encodeURIComponent(id):'');
   const w=window.open(url,'_blank');
   if(w)opened.add(w);else alert('新しいタブを開けませんでした。ポップアップがブロックされていないか確認してください。');
 }
@@ -140,10 +161,20 @@ addEventListener('message',ev=>{
 
 $('folder').onchange=async e=>{
   entries=[...e.target.files].map(f=>({path:(f.webkitRelativePath||f.name).replace(/\\/g,'/'),file:f}));
-  $('folderStatus').textContent=entries.length?entries.length+'ファイル選択済':'フォルダー未選択';
+  const note=[entries.length?entries.length+'ファイル選択済':'フォルダー未選択'];
   for(const w of [...opened]){if(w.closed)opened.delete(w);else w.postMessage({type:'folder-files',entries},'*')}
+
+  // メニュー：フォルダー内の toc.md（一番浅いもの）があればそれを使い、無ければ既定
+  const tocs=entries.filter(x=>/(^|\/)toc\.md$/.test(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length);
+  let rows=null;
+  if(tocs.length){try{rows=parseMenu(await tocs[0].file.text())}catch(x){}}
+  if(rows&&rows.length){menu=rows.map(mk);note.push('メニュー：'+tocs[0].path)}
+  else{menu=DEFAULT_MENU.map(mk);if(entries.length)note.push('toc.md が無いため既定のメニュー')}
+  $('folderStatus').textContent=note.join('／');
+  selected=Math.max(0,menu.findIndex(m=>m.impl));
+
   found.clear();
-  for(const v of VIEWERS)if(v.list)found.set(v.id,await v.list(entries));
+  for(const [k,impl] of Object.entries(IMPL))found.set(k,await impl.list(entries));
   renderNav();renderDetail();
 };
 
