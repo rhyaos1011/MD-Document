@@ -7,111 +7,129 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
-main{max-width:1500px;margin:auto}
+main{max-width:1300px;margin:auto}
 h1{font-size:23px;margin:0 0 6px}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 4px}
 .lead{color:#63788d;margin:0 0 14px}
-.card{background:white;border:1px solid #d6e1ed;border-radius:11px;padding:17px;margin:15px 0}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
 button,.pick{font:inherit;border:1px solid #adc3db;border-radius:7px;padding:9px;background:white;color:#194d82;cursor:pointer}
+button.sm{padding:5px 12px}
 .pick:hover,button:hover:not(:disabled){background:#eef5ff}
 .pick input{display:none}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.active{background:#1c62a3;color:white}
 .muted{color:#63788d}
-.hidden{display:none!important}
-.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.item{border:1px solid #d6e1ed;border-radius:9px;padding:14px;background:#f8fbff}
-.item p{margin:0 0 10px;color:#63788d}
-.item.off{opacity:.6}
-#frames iframe{width:100%;height:calc(100vh - 250px);min-height:520px;border:1px solid #d6e1ed;border-radius:8px;background:white}
-label.opt{display:flex;align-items:center;gap:5px;cursor:pointer}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.nav{background:white;border:1px solid #d6e1ed;border-radius:11px;padding:8px 0}
+.nav h3{margin:10px 14px 2px;font-size:15px;color:#194d82}
+.nav h4{margin:8px 14px 2px;font-size:12px;color:#63788d;font-weight:600}
+.nav .i{display:flex;justify-content:space-between;gap:8px;padding:8px 14px 8px 22px;cursor:pointer;border-left:3px solid transparent}
+.nav .i:hover{background:#eef5ff}
+.nav .i.sel{background:#e3effc;border-left-color:#1c62a3;font-weight:600}
+.nav .i.off{color:#9aa9b8;cursor:default}
+.nav .i.off:hover{background:none}
+.detail{background:white;border:1px solid #d6e1ed;border-radius:11px;padding:17px;min-height:200px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e6edf5}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1}
+.badge{display:inline-block;min-width:78px;text-align:center;background:#e3effc;color:#194d82;border-radius:5px;padding:2px 8px;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
 <h1>設計書目次</h1>
-<p class="lead">最初に設計書フォルダーを1回だけ選択します。各ビューアには、選択したフォルダーの内容が引き継がれます。</p>
+<p class="lead">最初に設計書フォルダーを1回だけ選択します。各ビューアは新しいタブで開き、選択したフォルダーの内容が引き継がれます。</p>
 
 <div class="bar">
   <label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label>
   <span id="folderStatus" class="muted">フォルダー未選択</span>
 </div>
-<div class="bar">
-  <span>表示方法</span>
-  <label class="opt"><input type="radio" name="mode" value="embed" checked> このページ内にタブで表示</label>
-  <label class="opt"><input type="radio" name="mode" value="tab"> 新しいタブで開く</label>
+
+<div class="layout">
+  <nav id="nav" class="nav" aria-label="設計書の種類"></nav>
+  <section id="detail" class="detail"></section>
 </div>
-
-<section class="card">
-  <h2>設計書ビューア</h2>
-  <div id="toc" class="toc"></div>
-</section>
-
-<section id="stage" class="card hidden">
-  <div id="tabs" class="bar"></div>
-  <div id="frames"></div>
-</section>
 </main>
 
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 
-// 設計書の種類ごとのビューアと、選択したフォルダーから見つける方法
+// 設計書の種類。cat=工程、grp=分類（仮）。url が空の種類はビューア未作成。
+// list(entries) は、フォルダー内から開ける設計書を {id,label} の配列で返す（個別に開けるものだけ id を持つ）。
 const VIEWERS=[
-  {id:'screen',name:'画面設計書',url:'gamen_sample/screen-design.html',
-   detect:es=>{const s=new Set();for(const e of es){const m=e.path.match(/screens\/(SCR-\d{3})\/[^/]+\.json$/);if(m)s.add(m[1])}return s.size?s.size+'画面':''}},
-  {id:'crud',name:'CRUD図',url:'crud_sample/crud-viewer.html',
-   detect:es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?'crud.md を検出':''},
-  {id:'er',name:'ER図',url:'er_sample/er-viewer.html',
-   detect:es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?'er-relations.md を検出':''}
+  {id:'func',cat:'基本設計',grp:'全体',name:'機能一覧',url:''},
+  {id:'crud',cat:'基本設計',grp:'全体',name:'CRUD図',url:'crud_sample/crud-viewer.html',
+   list:async es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?[{label:'CRUD図（全体）'}]:[]},
+  {id:'er',cat:'基本設計',grp:'DB',name:'ER図',url:'er_sample/er-viewer.html',
+   list:async es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?[{label:'ER図（全体）'}]:[]},
+  {id:'msg',cat:'基本設計',grp:'共通',name:'メッセージ一覧',url:''},
+  {id:'code',cat:'基本設計',grp:'共通',name:'コード定義',url:''},
+  {id:'screen',cat:'詳細設計',grp:'画面',name:'画面設計書',url:'gamen_sample/screen-design.html',idParam:'id',
+   list:async es=>{
+     const out=[];
+     for(const e of es){
+       const m=e.path.match(/screens\/(SCR-\d{3})\/[^/]+\.json$/);if(!m)continue;
+       let name='';try{name=JSON.parse(await e.file.text()).screenName||''}catch(x){}
+       out.push({id:m[1],label:name});
+     }
+     return out.sort((a,b)=>a.id<b.id?-1:1);
+   }},
+  {id:'report',cat:'詳細設計',grp:'画面',name:'帳票設計書',url:''},
+  {id:'table',cat:'詳細設計',grp:'DB',name:'テーブル定義書',url:''},
+  {id:'api',cat:'詳細設計',grp:'外部IF',name:'API詳細設計書',url:''},
+  {id:'batch',cat:'詳細設計',grp:'外部IF',name:'バッチ詳細設計書',url:''}
 ];
 
-let entries=[];            // 選択したフォルダー内の {path, file}
-const frames=new Map();    // 設計書の種類ID -> iframe
-const tabButtons=new Map();
-const opened=new Set();    // 新しいタブで開いたウィンドウ
+let entries=[];                 // 選択したフォルダー内の {path, file}
+const found=new Map();          // 種類ID -> 開ける設計書の配列
+let selected='screen';
+const opened=new Set();         // 開いたウィンドウ（フォルダー再選択時に再送する）
 
-const mode=()=>document.querySelector('input[name=mode]:checked').value;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
-function resetStage(){
-  for(const f of frames.values())f.remove();
-  frames.clear();tabButtons.clear();
-  $('tabs').replaceChildren();
-  $('stage').classList.add('hidden');
-}
-
-function renderToc(){
-  $('toc').replaceChildren();
+function renderNav(){
+  const nav=$('nav');nav.replaceChildren();
+  let cat='',grp='';
   for(const v of VIEWERS){
-    const detail=entries.length?v.detect(entries):'';
-    const item=document.createElement('div');item.className='item'+(detail?'':' off');
-    const h=document.createElement('h3');h.textContent=v.name;
-    const p=document.createElement('p');p.textContent=entries.length?(detail||'対象ファイルが見つかりません'):'フォルダーを選択してください';
-    const b=document.createElement('button');b.textContent='開く';b.disabled=!detail;
-    b.onclick=()=>open(v);
-    item.append(h,p,b);$('toc').append(item);
+    if(v.cat!==cat){cat=v.cat;grp='';nav.append(el('h3',cat))}
+    if(v.grp!==grp){grp=v.grp;nav.append(el('h4',grp))}
+    const n=found.get(v.id);
+    const off=!v.url||(entries.length&&!(n&&n.length));
+    const i=el('div',null,'i'+(v.id===selected?' sel':'')+(off?' off':''));
+    i.append(el('span',v.name),el('span',!v.url?'準備中':entries.length?(n&&n.length?n.length:'−'):'','muted'));
+    if(v.url)i.onclick=()=>{selected=v.id;renderNav();renderDetail()};
+    nav.append(i);
   }
 }
 
-function open(v){
-  if(mode()==='embed'){showTab(v);return}
-  const w=window.open(v.url,'_blank');
+function renderDetail(){
+  const d=$('detail');d.replaceChildren();
+  const v=VIEWERS.find(x=>x.id===selected);
+  d.append(el('h2',v.name),el('p',v.cat+' › '+v.grp,'muted'));
+  if(!v.url){d.append(el('p','この設計書のビューアは未作成です。'));return}
+  if(!entries.length){d.append(el('p','先に設計書フォルダーを選択してください。'));return}
+  const list=found.get(v.id)||[];
+  if(!list.length){d.append(el('p','選択したフォルダーに対象ファイルが見つかりません。'));return}
+  for(const it of list){
+    const r=el('div',null,'row');
+    if(it.id)r.append(el('span',it.id,'badge'));
+    r.append(el('div',it.label,'grow'));
+    const b=el('button','開く ↗','sm');
+    b.onclick=()=>openViewer(v,it.id);
+    r.append(b);d.append(r);
+  }
+  if(v.idParam&&list.length>1){
+    const b=el('button','先頭から開く（ビューア内で切り替え）','sm');
+    b.onclick=()=>openViewer(v);
+    const r=el('div',null,'row');r.append(b);d.append(r);
+  }
+}
+
+function openViewer(v,id){
+  const url=v.url+(id&&v.idParam?'?'+v.idParam+'='+encodeURIComponent(id):'');
+  const w=window.open(url,'_blank');
   if(w)opened.add(w);else alert('新しいタブを開けませんでした。ポップアップがブロックされていないか確認してください。');
-}
-
-function showTab(v){
-  $('stage').classList.remove('hidden');
-  if(!frames.has(v.id)){
-    const f=document.createElement('iframe');f.src=v.url;f.title=v.name;
-    $('frames').append(f);frames.set(v.id,f);
-    const t=document.createElement('button');t.textContent=v.name;t.onclick=()=>showTab(v);
-    $('tabs').append(t);tabButtons.set(v.id,t);
-  }
-  for(const [id,f] of frames)f.classList.toggle('hidden',id!==v.id);
-  for(const [id,t] of tabButtons)t.classList.toggle('active',id===v.id);
 }
 
 // ビューアから「準備できた」と通知が来たら、選択済みのフォルダーを渡す
@@ -120,15 +138,16 @@ addEventListener('message',ev=>{
     ev.source.postMessage({type:'folder-files',entries},'*');
 });
 
-$('folder').onchange=e=>{
+$('folder').onchange=async e=>{
   entries=[...e.target.files].map(f=>({path:(f.webkitRelativePath||f.name).replace(/\\/g,'/'),file:f}));
   $('folderStatus').textContent=entries.length?entries.length+'ファイル選択済':'フォルダー未選択';
-  resetStage();
   for(const w of [...opened]){if(w.closed)opened.delete(w);else w.postMessage({type:'folder-files',entries},'*')}
-  renderToc();
+  found.clear();
+  for(const v of VIEWERS)if(v.list)found.set(v.id,await v.list(entries));
+  renderNav();renderDetail();
 };
 
-renderToc();
+renderNav();renderDetail();
 })();
 </script>
 </body>
