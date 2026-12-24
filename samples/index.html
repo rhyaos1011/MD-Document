@@ -64,6 +64,16 @@ const IMPL={
    list:async es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?[{label:'CRUD図（全体）'}]:[]},
   er:{url:'er_sample/er-viewer.html',
    list:async es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?[{label:'ER図（全体）'}]:[]},
+  list:{url:'list_sample/list-viewer.html',idParam:'file',
+   list:async es=>{
+     const out=[];
+     for(const e of es){
+       const m=e.path.match(/(?:^|\/)lists\/([^/]+\.md)$/);if(!m)continue;
+       const h=(await e.file.text()).match(/^\uFEFF?# +(.+)$/m);
+       out.push({id:m[1],label:h?h[1].trim():''});
+     }
+     return out.sort((a,b)=>a.id<b.id?-1:1);
+   }},
   screen:{url:'gamen_sample/screen-design.html',idParam:'id',
    list:async es=>{
      const out=[];
@@ -79,6 +89,7 @@ const IMPL={
 // toc.md が無いときに使う既定のメニュー。[工程, 分類, 設計書名, ビューア]
 const DEFAULT_MENU=[
   ['基本設計','全体','機能一覧','feature'],['基本設計','全体','CRUD図','crud'],
+  ['基本設計','全体','各種一覧','list'],
   ['基本設計','DB','ER図','er'],
   ['基本設計','共通','メッセージ一覧',''],['基本設計','共通','コード定義',''],
   ['詳細設計','画面','画面設計書','screen'],['詳細設計','画面','帳票設計書',''],
