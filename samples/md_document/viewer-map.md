@@ -16,6 +16,7 @@
 |---|---|---|---|
 | feature | 要件定義/業務機能定義/機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
 | function_doc | 要件定義/業務機能定義/機能定義書 | */*.md | doc/doc-viewer.html |
+| process_doc | 基本設計/処理設計/処理設計書 | */*.md | doc/doc-viewer.html |
 | screen_list | 要件定義/画面定義/画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
 | screen | 要件定義/画面定義/画面レイアウト定義書 | */*.json | screen/screen-design.html |
 | api_list | 基本設計/全体/API一覧 | api-list.md | api_list/api-list-viewer.html |

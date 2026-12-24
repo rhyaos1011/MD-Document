@@ -9,7 +9,7 @@
 - 1行が左メニューの1項目です。表の行の順番どおりに表示されます。
 - 工程・分類が空欄の場合は、上の行と同じ値になります。
 - ビューア列に、開くビューアの名前を書きます。空欄または `-` は「準備中」になります。
-- 使えるビューア名: `feature`（機能一覧）、`screen`（画面設計書）、`crud`（CRUD図）、`er`（ER図）、`screen_list`（画面一覧）、`api_list`（API一覧）、`message_list`（メッセージ一覧）、`batch_list`（バッチ一覧）、`table_list`（テーブル一覧）。新しいビューアを作ったときは `viewer-map.md` に行を追加します。
+- 使えるビューア名: `feature`（機能一覧）、`function_doc`（機能定義書）、`process_doc`（処理設計書）、`screen`（画面設計書）、`crud`（CRUD図）、`er`（ER図）、`screen_list`（画面一覧）、`api_list`（API一覧）、`message_list`（メッセージ一覧）、`batch_list`（バッチ一覧）、`table_list`（テーブル一覧）。新しいビューアを作ったときは `viewer-map.md` に行を追加します。
 
 | 工程 | 分類 | 設計書名 | ビューア |
 |---|---|---|---|
@@ -20,6 +20,7 @@
 | | | ロール定義書 | - |
 | 基本設計 | 全体 | API一覧 | api_list |
 | | | バッチ一覧 | batch_list |
+| | 処理設計 | 処理設計書 | process_doc |
 | | DB | テーブル一覧 | table_list |
 | | | ER図 | er |
 | | | CRUD図 | crud |
