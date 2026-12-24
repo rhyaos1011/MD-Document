@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id);
 let IMPL={};
 function buildImpl(map){
   IMPL={};
-  for(const [name,r] of Object.entries(map.rows))if(r.html&&r.file)IMPL[name]=r.file==='*/*.json'?screens(name,r.html,map):r.file==='*/*.md'?folders(name,r.html,map):single(name,r.html,r.file,map);
+  for(const [name,r] of Object.entries(map.rows))if(r.html&&r.file)IMPL[name]=r.file==='*/*.json'?screens(name,r.html,map):r.file==='*/*.md'||r.file==='*.md'?folders(name,r.html,map):single(name,r.html,r.file,map);
 }
 const toList=es=>es.map(e=>({p:e.path,f:e.file}));
 function single(name,url,file,map){

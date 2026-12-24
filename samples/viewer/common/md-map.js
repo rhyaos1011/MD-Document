@@ -32,13 +32,13 @@ function locate(list,map,name,file){
 // 設計書フォルダーとの間のフォルダーは分類（何段でもよい）。README.md は対象外。
 // 1フォルダーにMDが複数あれば、それぞれを1件にする（何も隠さないため）
 function docs(list,map,name){
-  const d=dir(map,name),out=[];
+  const d=dir(map,name),out=[],flat=map.rows[name]?.file==='*.md'; // *.md は設計書フォルダー直下に並べる形（ファイル名がID）
   if(d===null)return out;
   for(const x of list){
     if(!x.p.startsWith(d))continue;
     const parts=x.p.slice(d.length).split('/'),n=parts.length;
-    if(n<2||!/\.md$/i.test(parts[n-1])||/^readme\.md$/i.test(parts[n-1]))continue;
-    out.push({key:parts.join('/'),id:parts[n-2],file:parts[n-1].slice(0,-3),group:parts.slice(0,-2).join(' / '),p:x.p,f:x.f});
+    if((flat?n!==1:n<2)||!/\.md$/i.test(parts[n-1])||/^readme\.md$/i.test(parts[n-1]))continue;
+    out.push({key:parts.join('/'),id:flat?parts[0].slice(0,-3):parts[n-2],file:parts[n-1].slice(0,-3),group:parts.slice(0,-2).join(' / '),p:x.p,f:x.f});
   }
   const count=new Map();
   for(const o of out){const k=o.group+'/'+o.id;count.set(k,(count.get(k)||0)+1)}

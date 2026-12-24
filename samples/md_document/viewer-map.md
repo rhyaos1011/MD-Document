@@ -9,6 +9,7 @@
 - 対象ファイル: 設計書フォルダー内のファイル名
   - `*/*.json` は画面設計書です。`分類フォルダー/…/画面ID/` にJSON、MD、PNG（JSONとMDの名前は任意）の形にします。分類の階層は自由です
   - `*/*.md` は、1件につき1フォルダーの設計書です。`分類フォルダー/…/文書フォルダー/任意の名前.md` の形にします（README.md は対象外。1フォルダーにMDが複数あれば別々の行になります）。分類の階層は自由です。テーブル定義書などを増やすときも、この形の行を足します（ビューアHTMLは `doc/doc-viewer.html`）
+  - `*.md` は、設計書フォルダー直下にMDを並べる設計書です（テーブル定義書など）。ファイル名がIDになります（README.md は対象外）
 - ビューアHTML: `viewer/` フォルダーからの相対パス
 - CRUD図とER図は、`table_list` の行のテーブル一覧も読みます
 
@@ -23,6 +24,9 @@
 | message_list | 03.基本設計/共通/メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
 | batch_list | 03.基本設計/全体/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
 | table_list | 03.基本設計/DB/テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
+| table_doc | 03.基本設計/DB/テーブル定義書 | *.md | doc/doc-viewer.html |
+| view_list | 03.基本設計/DB/View一覧 | view-list.md | view_list/view-list-viewer.html |
+| view_doc | 03.基本設計/DB/View定義書 | *.md | doc/doc-viewer.html |
 | crud | 03.基本設計/DB/CRUD図 | crud.md | crud/crud-viewer.html |
 | er | 03.基本設計/DB/ER図 | er-relations.md | er/er-viewer.html |
 
