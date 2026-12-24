@@ -27,17 +27,17 @@
 ### ファイル構成
 
 ```
-screens/08_System/SYS01/SYS01S001/SYS01S001.md
-screens/08_System/SYS01/SYS01S001/SYS01S001.json
-screens/08_System/SYS01/SYS01S001/SYS01S001-01.png
-screens/01_Master/MST01/MST01S001/MST01S001.md
-screens/01_Master/MST01/MST01S001/MST01S001.json
-screens/01_Master/MST01/MST01S001/MST01S001-01.png
-screens/01_Master/MST01/MST01S001/MST01S001-02.png
+画面レイアウト定義書/08_System/SYS01/SYS01S001/SYS01S001.md
+画面レイアウト定義書/08_System/SYS01/SYS01S001/SYS01S001.json
+画面レイアウト定義書/08_System/SYS01/SYS01S001/SYS01S001-01.png
+画面レイアウト定義書/01_Master/MST01/MST01S001/MST01S001.md
+画面レイアウト定義書/01_Master/MST01/MST01S001/MST01S001.json
+画面レイアウト定義書/01_Master/MST01/MST01S001/MST01S001-01.png
+画面レイアウト定義書/01_Master/MST01/MST01S001/MST01S001-02.png
 ```
 
-- 1画面を1フォルダーにし、**フォルダー名を画面ID**にする。MD・JSONのファイル名も画面IDに合わせる
-- `screens/` と画面IDフォルダーの間の分類フォルダー（`01_Master/MST01` など）は、名前・数・階層の深さを自由に決めてよい。ビューアは分類ごとに分けて表示する
+- 1画面を1フォルダーにし、**フォルダー名を画面ID**にする。MD・JSONのファイル名も画面IDに合わせる（違う名前でも読める）
+- `画面レイアウト定義書/` と画面IDフォルダーの間の分類フォルダー（`01_Master/MST01` など）は、名前・数・階層の深さを自由に決めてよい。ビューアは分類ごとに分けて表示する
 - 画面IDは、分類が違っても重複させない
 
 ### 管理内容
@@ -63,6 +63,18 @@ screens/01_Master/MST01/MST01S001/MST01S001-02.png
 4. アクション定義
 5. 確認項目
 6. 変更履歴
+
+## 機能定義書など（1件につき1フォルダー）
+
+```
+機能定義書/01_MasterData/MST01_ユーザー管理/MST01_ユーザー管理.md
+機能定義書/09_System/SYS01_認証/SYS01_認証.md
+```
+
+- 1件を1フォルダーにする。フォルダー名がIDになる。MDのファイル名は任意（フォルダー名に合わせると分かりやすい。README.md は一覧に出ない）
+- 画像は同じフォルダーに置き、MDから `![説明](ファイル名.png)` で参照する
+- 最初の `# 見出し` が名称になる
+- 分類フォルダーの名前・数・階層は自由
 
 ## 一覧系設計書
 

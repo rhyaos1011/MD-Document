@@ -14,17 +14,15 @@
 | 工程 | 分類 | 設計書名 | ビューア |
 |---|---|---|---|
 | 要件定義 | 業務機能定義 | 機能一覧 | feature |
-| | | 機能定義書 | - |
+| | | 機能定義書 | function_doc |
 | | 画面定義 | 画面一覧 | screen_list |
 | | | 画面レイアウト定義書 | screen |
 | | | ロール定義書 | - |
-| 基本設計 | 全体 | 機能一覧 | feature |
-| | | CRUD図 | crud |
-| | | 画面一覧 | screen_list |
-| | | API一覧 | api_list |
+| 基本設計 | 全体 | API一覧 | api_list |
 | | | バッチ一覧 | batch_list |
-| | DB | ER図 | er |
-| | | テーブル一覧 | table_list |
+| | DB | テーブル一覧 | table_list |
+| | | ER図 | er |
+| | | CRUD図 | crud |
 | | 共通 | メッセージ一覧 | message_list |
 | | | コード定義 | - |
 | 詳細設計 | 帳票 | 帳票設計書 | - |

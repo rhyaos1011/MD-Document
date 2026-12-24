@@ -6,12 +6,12 @@
 <title>設計書目次</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:8px 16px 12px;height:100vh;display:flex;flex-direction:column;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
+body{margin:0;padding:30px 16px 12px;height:100vh;display:flex;flex-direction:column;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
 main{flex:1;min-height:0;width:100%;max-width:1300px;margin:0 auto;display:flex;flex-direction:column}
-h1{font-size:18px;margin:0}
+h1{font-size:22px;margin:0}
 h2{font-size:18px;margin:0 0 4px}
-.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 8px}
-.bar .pick{padding:4px 12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 28px}
+.bar .pick{padding:8px 14px}
 button,.pick{font:inherit;border:1px solid #adc3db;border-radius:7px;padding:9px;background:white;color:#194d82;cursor:pointer}
 button.sm{padding:5px 12px}
 .pick:hover,button:hover:not(:disabled){background:#eef5ff}
@@ -71,19 +71,32 @@ const $=id=>document.getElementById(id);
 let IMPL={};
 function buildImpl(map){
   IMPL={};
-  for(const [name,r] of Object.entries(map.rows))if(r.html&&r.file)IMPL[name]=r.file==='screens/'?screens(name,r.html,map):single(name,r.html,r.file,map);
+  for(const [name,r] of Object.entries(map.rows))if(r.html&&r.file)IMPL[name]=r.file==='*/*.json'?screens(name,r.html,map):r.file==='*/*.md'?folders(name,r.html,map):single(name,r.html,r.file,map);
 }
 const toList=es=>es.map(e=>({p:e.path,f:e.file}));
 function single(name,url,file,map){
   return {url,list:async es=>MdMap.locate(toList(es),map,name,file)?[{}]:[]};
 }
+// 1件につき1フォルダーの設計書。見出し（# ）を名称にする
+function folders(name,url,map){
+  return {url:url+'?type='+encodeURIComponent(name),idParam:'id',unit:'文書',list:async es=>{
+    const out=[];
+    for(const d of MdMap.docs(toList(es),map,name)){
+      let title='';try{title=((await d.f.text()).match(/^\uFEFF?#[ \t]+(.+)$/m)||[])[1]||''}catch(x){}
+      title=title.trim();
+      if(title.startsWith(d.id))title=title.slice(d.id.length).trim();
+      out.push({id:d.id,key:d.key,group:d.group,label:title||d.file});
+    }
+    return out;
+  }};
+}
 function screens(name,url,map){
-  return {url,idParam:'id',list:async es=>{
+  return {url,idParam:'id',unit:'画面',list:async es=>{
     const dir=MdMap.dir(map,name),out=[],seen=new Map();
     for(const e of es){
-      if(dir!==null&&!e.path.startsWith(dir+'screens/'))continue;
-      // screens/ 配下は何階層でもよい。JSONを直接入れているフォルダー名が画面ID
-      const m=e.path.match(/(?:^|\/)screens\/(?:(.+)\/)?([^/]+)\/[^/]+\.json$/);if(!m)continue;
+      if(dir===null||!e.path.startsWith(dir))continue;
+      // 設計書フォルダー配下は何階層でもよい。JSONを直接入れているフォルダー名が画面ID
+      const m=e.path.slice(dir.length).match(/^(?:(.+)\/)?([^/]+)\/[^/]+\.json$/);if(!m)continue;
       const group=(m[1]||'').split('/').join(' / '),id=m[2];
       let title='';try{title=JSON.parse(await e.file.text()).screenName||''}catch(x){}
       const it={id,group,label:title};
@@ -138,7 +151,7 @@ function screenRow(v,it){
   const r=el('div',null,'row');
   r.append(el('span',it.id,'badge'),el('div',(it.label||v.name)+(it.dup?'（画面IDが重複しています）':''),'grow'));
   const b=el('button','開く ↗','sm');
-  b.onclick=()=>openViewer(v.impl,it.id);
+  b.onclick=()=>openViewer(v.impl,it.key||it.id);
   r.append(b);return r;
 }
 
@@ -156,7 +169,7 @@ function renderTree(d,v,list){
     }
   }
   const tools=el('div',null,'tools'),q=el('input'),count=el('span',null,'muted');
-  q.type='search';q.placeholder='画面ID・画面名で検索（全画面）';q.value=view.query;
+  q.type='search';q.placeholder=v.impl.unit==='画面'?'画面ID・画面名で検索（全画面）':'ID・名称で検索（全件）';q.value=view.query;
   const all=el('button','先頭から開く（ビューア内で切り替え）','sm');
   all.onclick=()=>openViewer(v.impl);
   tools.append(q,count,all);
@@ -196,7 +209,7 @@ function renderTree(d,v,list){
       if(it.group&&it.group!==group){group=it.group;box.append(el('h3',group,'group'))}
       box.append(screenRow(v,it));
     }
-    if(!shown.length)box.append(el('p','該当する画面がありません。','muted'));
+    if(!shown.length)box.append(el('p','該当する'+v.impl.unit+'がありません。','muted'));
   }
   function select(path){view.path=path;view.query=q.value='';drawTree();drawList();box.scrollTop=0}
   q.oninput=()=>{view.query=q.value;drawTree();drawList();box.scrollTop=0};
@@ -222,7 +235,7 @@ function renderDetail(){
 }
 
 function openViewer(impl,id){
-  const url=impl.url+(id&&impl.idParam?'?'+impl.idParam+'='+encodeURIComponent(id):'');
+  const url=impl.url+(id&&impl.idParam?(impl.url.includes('?')?'&':'?')+impl.idParam+'='+encodeURIComponent(id):'');
   const w=window.open(url,'_blank');
   if(w)opened.add(w);else alert('新しいタブを開けませんでした。ポップアップがブロックされていないか確認してください。');
 }

@@ -6,15 +6,18 @@
 
 - ビューア名: `toc.md` のビューア列に書く名前
 - 設計書フォルダー: このファイルがあるフォルダーからの相対パス
-- 対象ファイル: 設計書フォルダー内のファイル名（画面設計書は `screens/`。配下は `分類フォルダー/…/画面ID/` の形で、分類の階層は自由）
+- 対象ファイル: 設計書フォルダー内のファイル名
+  - `*/*.json` は画面設計書です。`分類フォルダー/…/画面ID/` にJSON、MD、PNG（JSONとMDの名前は任意）の形にします。分類の階層は自由です
+  - `*/*.md` は、1件につき1フォルダーの設計書です。`分類フォルダー/…/文書フォルダー/任意の名前.md` の形にします（README.md は対象外。1フォルダーにMDが複数あれば別々の行になります）。分類の階層は自由です。テーブル定義書などを増やすときも、この形の行を足します（ビューアHTMLは `doc/doc-viewer.html`）
 - ビューアHTML: `viewer/` フォルダーからの相対パス
 - CRUD図とER図は、`table_list` の行のテーブル一覧も読みます
 
 | ビューア名 | 設計書フォルダー | 対象ファイル | ビューアHTML |
 |---|---|---|---|
 | feature | 要件定義/業務機能定義/機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
+| function_doc | 要件定義/業務機能定義/機能定義書 | */*.md | doc/doc-viewer.html |
 | screen_list | 要件定義/画面定義/画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
-| screen | 要件定義/画面定義/画面レイアウト定義書 | screens/ | screen/screen-design.html |
+| screen | 要件定義/画面定義/画面レイアウト定義書 | */*.json | screen/screen-design.html |
 | api_list | 基本設計/全体/API一覧 | api-list.md | api_list/api-list-viewer.html |
 | message_list | 基本設計/共通/メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
 | batch_list | 基本設計/全体/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |

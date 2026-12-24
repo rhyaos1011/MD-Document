@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計書</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
+main{max-width:1200px;margin:auto}
+h1{font-size:23px;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}
+.pick,select{font:inherit;border:1px solid #adc3db;border-radius:7px;padding:9px;background:white;color:#194d82;cursor:pointer;max-width:100%}
+.pick input{display:none}
+.embedded .pick,.embedded #folderStatus{display:none}
+.muted{color:#63788d}
+article{background:white;border:1px solid #d6e1ed;border-radius:11px;padding:8px 24px 20px;line-height:1.7;overflow-wrap:anywhere}
+article h2{font-size:18px;margin:22px 0 10px;padding-bottom:4px;border-bottom:2px solid #d6e1ed}
+article h3{font-size:16px;margin:18px 0 8px}
+article h4,article h5,article h6{font-size:14px;margin:14px 0 6px}
+.tablewrap{overflow:auto;margin:8px 0}
+table{border-collapse:collapse;min-width:50%}
+th,td{border:1px solid #d6e1ed;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#204d7e;color:white;white-space:nowrap}
+pre{background:#f0f4f9;border-radius:7px;padding:12px;overflow:auto}
+code{font-family:ui-monospace,Consolas,monospace;background:#f0f4f9;border-radius:4px;padding:0 4px}
+pre code{padding:0}
+blockquote{margin:8px 0;padding:2px 14px;border-left:4px solid #adc3db;color:#43566c}
+article img{max-width:100%;border:1px solid #d6e1ed;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">設計書</h1>
+<div class="bar">
+  <label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label>
+  <span id="folderStatus" class="muted">フォルダー未選択</span>
+  <label id="selectLabel" hidden>対象 <select id="doc"></select></label>
+</div>
+<p id="status" class="muted" aria-live="polite">フォルダーを選択してください。</p>
+<article id="body" hidden></article>
+</main>
+
+<script src="../common/md-map.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let all=new Map(),docs=[],urls=[];
+
+const escape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// MD内の相対パス（./ や ../ を含む）を、選択フォルダー内のパスにする
+function resolve(base,rel){
+  const out=base.split('/').slice(0,-1);
+  for(const part of rel.split('/')){
+    if(part==='..')out.pop();else if(part&&part!=='.')out.push(part);
+  }
+  return out.join('/');
+}
+function inline(text,base){
+  // コードの中は装飾しないので、先に取り分ける
+  return text.split(/(`[^`]*`)/).map(part=>{
+    if(part.length>1&&part.startsWith('`')&&part.endsWith('`'))return '<code>'+escape(part.slice(1,-1))+'</code>';
+    return escape(part)
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,src)=>{
+        let path=src.replace(/&amp;/g,'&');try{path=decodeURIComponent(path)}catch(x){}
+        const f=all.get(resolve(base,path));
+        if(!f)return '<span class="muted">［画像が見つかりません：'+src+'］</span>';
+        const url=URL.createObjectURL(f);urls.push(url);
+        return '<img src="'+url+'" alt="'+alt+'">';
+      })
+      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+      .replace(/&lt;br\s*\/?&gt;/gi,'<br>');
+  }).join('');
+}
+const cells=line=>line.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
+
+function markdown(text,base){
+  const lines=text.split('\n');let out='',i=0;
+  const isTable=n=>lines[n].trim().startsWith('|')&&n+1<lines.length&&/^\|?[\s:|-]+\|?$/.test(lines[n+1].trim());
+  const item=/^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+  const special=n=>/^(#{1,6}\s|```|>|---+\s*$)/.test(lines[n])||item.test(lines[n])||isTable(n);
+  while(i<lines.length){
+    const line=lines[i];
+    if(!line.trim()){i++;continue}
+    let m;
+    if(line.startsWith('```')){
+      const code=[];i++;
+      while(i<lines.length&&!lines[i].startsWith('```'))code.push(lines[i++]);
+      i++;out+='<pre><code>'+escape(code.join('\n'))+'</code></pre>';
+    }else if(m=line.match(/^(#{1,6})\s+(.*)$/)){
+      out+='<h'+m[1].length+'>'+inline(m[2],base)+'</h'+m[1].length+'>';i++;
+    }else if(isTable(i)){
+      const row=(s,tag)=>'<tr>'+cells(s).map(c=>'<'+tag+'>'+inline(c,base)+'</'+tag+'>').join('')+'</tr>';
+      out+='<div class="tablewrap"><table><thead>'+row(line,'th')+'</thead><tbody>';i+=2;
+      while(i<lines.length&&lines[i].trim().startsWith('|'))out+=row(lines[i++],'td');
+      out+='</tbody></table></div>';
+    }else if(item.test(line)){
+      const open=[]; // 入れ子のリスト（字下げの深さと種類）
+      while(i<lines.length&&(m=lines[i].match(item))){
+        const depth=m[1].length,tag=/\d/.test(m[2])?'ol':'ul';
+        while(open.length&&depth<open[open.length-1].depth)out+='</li></'+open.pop().tag+'>';
+        if(open.length&&depth===open[open.length-1].depth)out+='</li>';
+        else{out+='<'+tag+'>';open.push({depth,tag})}
+        out+='<li>'+inline(m[3],base);i++;
+      }
+      while(open.length)out+='</li></'+open.pop().tag+'>';
+    }else if(line.startsWith('>')){
+      const quote=[];
+      while(i<lines.length&&lines[i].startsWith('>'))quote.push(inline(lines[i++].replace(/^>\s?/,''),base));
+      out+='<blockquote>'+quote.join('<br>')+'</blockquote>';
+    }else if(/^---+\s*$/.test(line)){
+      out+='<hr>';i++;
+    }else{
+      const p=[inline(line,base)];i++;
+      while(i<lines.length&&lines[i].trim()&&!special(i))p.push(inline(lines[i++],base));
+      out+='<p>'+p.join('<br>')+'</p>';
+    }
+  }
+  return out;
+}
+
+async function show(key){
+  const doc=docs.find(d=>d.key===key)||docs[0];
+  $('doc').value=doc.key;
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  let text=(await doc.f.text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const head=text.match(/^#[ \t]+(.+)$/m);
+  if(head)text=text.replace(head[0],'');
+  $('title').textContent=head?head[1]:doc.file;
+  document.title=$('title').textContent;
+  $('body').innerHTML=markdown(text,doc.p);
+  $('body').hidden=false;
+  $('status').textContent=doc.key.replace(/\//g,' / ');
+  scrollTo(0,0);
+}
+
+async function load(files){
+  const list=MdMap.toList(files);
+  all=new Map(list.map(x=>[x.p,x.f]));
+  const map=await MdMap.read(list);
+  // 目次から開いた場合は ?type= の行。直接開いた場合は、対象ファイルが */*.md の最初の行
+  const type=params.get('type')||Object.keys(map.rows).find(k=>map.rows[k].file==='*/*.md');
+  docs=type?MdMap.docs(list,map,type):[];
+  $('folderStatus').textContent=docs.length+'件選択済';
+  $('doc').replaceChildren();
+  let box=$('doc'),group='';
+  for(const d of docs){
+    if(d.group!==group){group=d.group;box=document.createElement('optgroup');box.label=group;$('doc').append(box)}
+    const o=document.createElement('option');o.value=d.key;o.textContent=d.multi?d.id+'（'+d.file+'）':d.id;box.append(o);
+  }
+  $('selectLabel').hidden=!docs.length;
+  if(docs.length)await show(params.get('id'));
+  else{$('body').hidden=true;$('status').textContent=map.path?'対象の文書が見つかりません。':'設計書フォルダーに viewer-map.md がありません。'}
+}
+
+$('folder').onchange=e=>load([...e.target.files]);
+$('doc').onchange=e=>show(e.target.value);
+addEventListener('message',ev=>{
+  const d=ev.data;
+  if(d&&d.type==='folder-files'&&Array.isArray(d.entries)){
+    document.body.classList.add('embedded');
+    load(d.entries.map(({path,file})=>{try{Object.defineProperty(file,'webkitRelativePath',{value:path})}catch(x){}return file}));
+  }
+});
+for(const w of [window.parent,window.opener])if(w&&w!==window)w.postMessage({type:'viewer-ready'},'*');
+})();
+</script>
+</body>
+</html>
