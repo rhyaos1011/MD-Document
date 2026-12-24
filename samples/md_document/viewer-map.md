@@ -23,6 +23,6 @@
 | message_list | 03.基本設計/共通/メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
 | batch_list | 03.基本設計/全体/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
 | table_list | 03.基本設計/DB/テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
-| crud | 03.基本設計/全体/CRUD図 | crud.md | crud/crud-viewer.html |
+| crud | 03.基本設計/DB/CRUD図 | crud.md | crud/crud-viewer.html |
 | er | 03.基本設計/DB/ER図 | er-relations.md | er/er-viewer.html |
 
