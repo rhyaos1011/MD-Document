@@ -51,47 +51,58 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 </main>
 
+<script src="common/md-map.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 
-// ビューアの実装。キーは toc.md の「ビューア」列に書く名前。
-// url は目次HTMLからの相対パス。list(entries) は、フォルダー内から開ける設計書を {id,label} の配列で返す。
-const IMPL={
-  feature:{url:'feature_sample/feature-list-viewer.html',
-   list:async es=>es.some(e=>/(^|\/)feature-list\.md$/.test(e.path))?[{label:'機能一覧（全体）'}]:[]},
-  crud:{url:'crud_sample/crud-viewer.html',
-   list:async es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?[{label:'CRUD図（全体）'}]:[]},
-  er:{url:'er_sample/er-viewer.html',
-   list:async es=>es.some(e=>/(^|\/)er-relations\.md$/.test(e.path))?[{label:'ER図（全体）'}]:[]},
-  list:{url:'list_sample/list-viewer.html',idParam:'file',
-   list:async es=>{
-     const out=[];
-     for(const e of es){
-       const m=e.path.match(/(?:^|\/)lists\/([^/]+\.md)$/);if(!m)continue;
-       const h=(await e.file.text()).match(/^\uFEFF?# +(.+)$/m);
-       out.push({id:m[1],label:h?h[1].trim():''});
-     }
-     return out.sort((a,b)=>a.id<b.id?-1:1);
-   }},
-  screen:{url:'gamen_sample/screen-design.html',idParam:'id',
-   list:async es=>{
-     const out=[];
-     for(const e of es){
-       const m=e.path.match(/screens\/(SCR-\d{3})\/[^/]+\.json$/);if(!m)continue;
-       let name='';try{name=JSON.parse(await e.file.text()).screenName||''}catch(x){}
-       out.push({id:m[1],label:name});
-     }
-     return out.sort((a,b)=>a.id<b.id?-1:1);
-   }}
-};
+// 設計書フォルダーに viewer-map.md が無いときの対応。[ビューア名, 対象ファイル, ビューアHTML]
+const DEFAULT_MAP=[
+  ['feature','feature-list.md','feature_list/feature-list-viewer.html'],
+  ['screen_list','screen-list.md','screen_list/screen-list-viewer.html'],
+  ['api_list','api-list.md','api_list/api-list-viewer.html'],
+  ['message_list','message-list.md','message_list/message-list-viewer.html'],
+  ['batch_list','batch-list.md','batch_list/batch-list-viewer.html'],
+  ['table_list','table-list.md','table_list/table-list-viewer.html'],
+  ['crud','crud.md','crud/crud-viewer.html'],
+  ['er','er-relations.md','er/er-viewer.html'],
+  ['screen','screens/','screen/screen-design.html'],
+];
+
+// ビューア名 -> {url, list(entries)}。viewer-map.md の行が既定より優先される
+let IMPL={};
+function buildImpl(map){
+  const rows={};
+  for(const [name,file,html] of DEFAULT_MAP)rows[name]={file,html};
+  for(const [name,r] of Object.entries(map.rows))rows[name]={...rows[name],...r};
+  IMPL={};
+  for(const [name,r] of Object.entries(rows))if(r.html&&r.file)IMPL[name]=r.file==='screens/'?screens(name,r.html,map):single(name,r.html,r.file,map);
+}
+const toList=es=>es.map(e=>({p:e.path,f:e.file}));
+function single(name,url,file,map){
+  return {url,list:async es=>MdMap.locate(toList(es),map,name,file)?[{}]:[]};
+}
+function screens(name,url,map){
+  return {url,idParam:'id',list:async es=>{
+    const dir=MdMap.dir(map,name),out=[];
+    for(const e of es){
+      if(dir!==null&&!e.path.startsWith(dir+'screens/'))continue;
+      const m=e.path.match(/screens\/(SCR-\d{3})\/[^/]+\.json$/);if(!m)continue;
+      let title='';try{title=JSON.parse(await e.file.text()).screenName||''}catch(x){}
+      out.push({id:m[1],label:title});
+    }
+    return out.sort((a,b)=>a.id<b.id?-1:1);
+  }};
+}
+buildImpl({base:'',rows:{}});
 
 // toc.md が無いときに使う既定のメニュー。[工程, 分類, 設計書名, ビューア]
 const DEFAULT_MENU=[
   ['基本設計','全体','機能一覧','feature'],['基本設計','全体','CRUD図','crud'],
-  ['基本設計','全体','各種一覧','list'],
-  ['基本設計','DB','ER図','er'],
-  ['基本設計','共通','メッセージ一覧',''],['基本設計','共通','コード定義',''],
+  ['基本設計','全体','画面一覧','screen_list'],['基本設計','全体','API一覧','api_list'],
+  ['基本設計','全体','バッチ一覧','batch_list'],
+  ['基本設計','DB','ER図','er'],['基本設計','DB','テーブル一覧','table_list'],
+  ['基本設計','共通','メッセージ一覧','message_list'],['基本設計','共通','コード定義',''],
   ['詳細設計','画面','画面設計書','screen'],['詳細設計','画面','帳票設計書',''],
   ['詳細設計','DB','テーブル定義書',''],
   ['詳細設計','外部IF','API詳細設計書',''],['詳細設計','外部IF','バッチ詳細設計書','']
@@ -148,7 +159,7 @@ function renderDetail(){
   for(const it of list){
     const r=el('div',null,'row');
     if(it.id)r.append(el('span',it.id,'badge'));
-    r.append(el('div',it.label,'grow'));
+    r.append(el('div',it.label||v.name,'grow'));
     const b=el('button','開く ↗','sm');
     b.onclick=()=>openViewer(v.impl,it.id);
     r.append(b);d.append(r);
@@ -176,6 +187,9 @@ $('folder').onchange=async e=>{
   entries=[...e.target.files].map(f=>({path:(f.webkitRelativePath||f.name).replace(/\\/g,'/'),file:f}));
   const note=[entries.length?entries.length+'ファイル選択済':'フォルダー未選択'];
   for(const w of [...opened]){if(w.closed)opened.delete(w);else w.postMessage({type:'folder-files',entries},'*')}
+
+  const map=await MdMap.read(toList(entries));buildImpl(map);
+  if(map.path)note.push('対応表：'+map.path);
 
   // メニュー：フォルダー内の toc.md（一番浅いもの）があればそれを使い、無ければ既定
   const tocs=entries.filter(x=>/(^|\/)toc\.md$/.test(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length);

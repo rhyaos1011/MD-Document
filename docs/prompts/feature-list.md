@@ -1,7 +1,7 @@
 # 別AI向けプロンプト: 機能一覧
 
 機能一覧（Excel）を、**機能一覧のMD（`feature-list.md`）** へ移行するためのプロンプトです。
-サンプルは `samples/feature_sample/` です。
+サンプルは `samples/md_document/機能一覧/` です。
 
 雛形（[_template.md](_template.md)）をもとに、この種類向けに作ったものです。共通部分（P3、P6）は雛形と同じです。
 
@@ -111,7 +111,7 @@ AIの出力が、ルールから外れ始めたら、新しい会話で「1. 最
 出力の見本です。ファイル構成、見出し、表の列、書き方をこのサンプルに合わせてください。
 サンプルの内容（架空のデータ）は、出力に含めないでください。
 
-【リポジトリの `samples/feature_sample/feature-list.md` を貼る】
+【リポジトリの `samples/md_document/機能一覧/feature-list.md` を貼る】
 
 ```
 <<サンプル>>

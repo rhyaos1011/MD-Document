@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一覧ビューア</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バッチ一覧</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#23374e;font:13px system-ui,"Meiryo",sans-serif;height:100vh;display:flex;flex-direction:column}
 header{padding:14px 20px 0}h1{font-size:20px;margin:0 0 4px}.sub{color:#60778d;margin:0 0 10px}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 10px}.toolbar label{display:flex;align-items:center;gap:6px}
@@ -23,10 +23,11 @@ mark{background:#ffe27a;color:inherit;padding:0}
 td.c{text-align:center}td.n{text-align:right}
 .empty{padding:30px;text-align:center;color:#687d92}
 #msg{padding:0 20px 6px;color:#a52c37}</style></head><body>
-<header><h1 id="title">一覧ビューア</h1><p class="sub">lists/ フォルダーのMDを読み込み、表の見出し行どおりの列で表示します。ヘッダー固定・列ごとの絞り込み・キーワード検索・並べ替えができます。Webサーバー不要。</p></header>
-<div class="toolbar"><label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label><span id="folderStatus" class="muted">フォルダー未選択</span><label>一覧 <select id="file" disabled></select></label><label>キーワード検索 <input id="q" placeholder="全項目を対象（スペース区切りでAND）"></label><button id="reset">絞り込み解除</button><button id="csv">CSV出力（表示中の行）</button><span id="count"></span></div>
+<header><h1 id="title">バッチ一覧</h1><p class="sub">batch-list.md を読み込み、表の見出し行どおりの列で表示します。ヘッダー固定・列ごとの絞り込み・キーワード検索・並べ替えができます。Webサーバー不要。</p></header>
+<div class="toolbar"><label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label><span id="folderStatus" class="muted">フォルダー未選択</span><label>キーワード検索 <input id="q" placeholder="全項目を対象（スペース区切りでAND）"></label><button id="reset">絞り込み解除</button><button id="csv">CSV出力（表示中の行）</button><span id="count"></span></div>
 <div id="msg"></div>
 <div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<script src="../common/md-map.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -120,28 +121,18 @@ window.ListView={parseMd,load(title,cols,rows){TITLE=title;$('title').textConten
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const WANT=new URLSearchParams(location.search).get('file');
-let lists=[];                 // {name, path, file}
+const PATH='batch-list.md',LABEL='バッチ一覧';
+function clear(msg){ListView.load(LABEL,[],[]);$('head').replaceChildren();$('body').replaceChildren();$('count').textContent='';$('msg').textContent=msg}
 async function loadFiles(files){
-  const all=files.map(f=>({file:f,path:(f.webkitRelativePath||f.name).replace(/\\/g,'/')})).filter(x=>/\.md$/i.test(x.path));
-  lists=all.filter(x=>/(^|\/)lists\/[^/]+$/.test(x.path)).map(x=>({...x,name:x.path.split('/').pop()})).sort((a,b)=>a.path.localeCompare(b.path));
-  const sel=$('file');sel.replaceChildren();sel.disabled=!lists.length;
-  lists.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.name;sel.append(o)});
-  $('folderStatus').textContent=lists.length+'件の一覧があります';
-  if(!lists.length){clear('選択したフォルダー内に lists/*.md がありません');return}
-  sel.value=Math.max(0,lists.findIndex(x=>x.name===WANT));
-  await show();
-}
-function clear(msg){ListView.load('一覧ビューア',[],[]);$('head').replaceChildren();$('body').replaceChildren();$('count').textContent='';$('msg').textContent=msg}
-async function show(){
-  const x=lists[$('file').value];
+  const list=MdMap.toList(files),map=await MdMap.read(list),file=map.rows['batch_list']?.file||PATH;
+    const hit=MdMap.locate(list,map,'batch_list',file);
+  if(!hit){$('folderStatus').textContent='';clear('選択したフォルダー内に '+(MdMap.dir(map,'batch_list')||'')+file+' がありません');return}
   try{
-    const d=ListView.parseMd(await x.file.text());
-    ListView.load(d.title||x.name.replace(/\.md$/i,''),d.cols,d.rows);
-    $('msg').textContent=d.over.length?x.name+'：列が見出しより多い行があります（'+d.over.join('、')+'行目）。超えた分は表示していません。':'';
-  }catch(e){clear(x.name+' の読み込み失敗：'+e.message)}
+    const d=ListView.parseMd(await hit.f.text());
+    ListView.load(d.title||LABEL,d.cols,d.rows);$('folderStatus').textContent=hit.p+' を読み込みました';
+    $('msg').textContent=d.over.length?'列が見出しより多い行があります（'+d.over.join('、')+'行目）。超えた分は表示していません。':'';
+  }catch(e){clear(PATH+' の読み込み失敗：'+e.message)}
 }
-$('file').onchange=show;
 $('folder').onchange=e=>loadFiles([...e.target.files]);
 addEventListener('message',ev=>{const d=ev.data;if(d&&d.type==='folder-files'&&Array.isArray(d.entries)){document.body.classList.add('embedded');
   loadFiles(d.entries.map(({path,file})=>{try{Object.defineProperty(file,'webkitRelativePath',{value:path})}catch(x){}return file}))}});

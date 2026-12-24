@@ -25,7 +25,7 @@
 ## 使い方
 
 1. GitHubからこのリポジトリを取得してローカルに配置する
-2. `viewers/` 内の対象HTMLをEdgeで開く
+2. `samples/viewer/index.html` をEdgeで開く
 3. 画面上の「設計書フォルダーを選択」ボタンで、設計書のフォルダーを選択する（MD・JSON・PNGを読み込みます）
 4. 編集結果はJSON/MDとしてダウンロードされる。元ファイルは自動上書きされないため、ダウンロードしたファイルで正本を差し替える
 
@@ -33,12 +33,9 @@
 
 | パス | 内容 |
 |---|---|
-| `screens/` | 画面設計書。画面IDごとに `SCR-xxx/` を作り、MD・JSON・PNGを置く |
-| `lists/` | 機能一覧・画面一覧・テーブル一覧・API一覧・バッチ一覧（MDの表） |
-| `crud/` | CRUD図（関係一覧形式のMD） |
-| `er/` | ER図（項目定義・リレーション定義のMD） |
-| `viewers/` | 各種HTMLビューア |
-| `docs/` | 規約・移行ルール・未解決事項 |
+| `samples/md_document/` | 設計書の正本（MD・JSON・PNG）。設計書の種類ごとのフォルダーと、目次の `toc.md`、対応表の `viewer-map.md` |
+| `samples/viewer/` | 目次（`index.html`）と、設計書の種類ごとのHTML・CSS・JavaScript |
+| `docs/` | 規約・移行ルール・未解決事項・依頼プロンプト |
 
 ## ドキュメント
 

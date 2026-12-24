@@ -1,7 +1,7 @@
 # 別AI向けプロンプト: 画面設計書
 
 画面設計書（Excel）を、画面ごとの **MD と JSON の2ファイル** へ移行するためのプロンプトです。
-サンプルは `samples/gamen_sample/` です。
+サンプルは `samples/md_document/画面設計書/` です。
 
 雛形（[_template.md](_template.md)）をもとに、この種類向けに作ったものです。共通部分（P2、P3、P6）は雛形と同じです。
 
@@ -104,8 +104,8 @@ AIの出力が、ルールから外れ始めたら、新しい会話で「1. 最
 
 出力の見本です。次の2ファイルを貼ってください（PNG は貼らない）。
 
-- `samples/gamen_sample/screens/SCR-001/SCR-001.md`
-- `samples/gamen_sample/screens/SCR-001/SCR-001.json`
+- `samples/md_document/画面設計書/screens/SCR-001/SCR-001.md`
+- `samples/md_document/画面設計書/screens/SCR-001/SCR-001.json`
 
 ファイルごとにパスを書き、コードフェンスで囲んで貼ります。
 

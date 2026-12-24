@@ -5,8 +5,8 @@
 | ファイル | 方式 |
 |---|---|
 | `feature-list.md` | 正本（MD）。表の1行が1機能 |
-| `feature-list-viewer.html` | MD読み込み版。Edgeで開き「設計書フォルダーを選択」でこのフォルダーを指定 |
-| `feature-list-embedded.html` | データ埋め込み版。HTML内にデータを持つ。開くだけで表示（フォルダー選択不要） |
+| `viewer/feature_list/feature-list-viewer.html` | MD読み込み版。Edgeで開き「設計書フォルダーを選択」でこのフォルダーを指定 |
+| `viewer/feature_list/feature-list-embedded.html` | データ埋め込み版。HTML内にデータを持つ。開くだけで表示（フォルダー選択不要） |
 
 ## 機能（両方式共通）
 

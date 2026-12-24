@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API一覧</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#23374e;font:13px system-ui,"Meiryo",sans-serif;height:100vh;display:flex;flex-direction:column}
+header{padding:14px 20px 0}h1{font-size:20px;margin:0 0 4px}.sub{color:#60778d;margin:0 0 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 10px}.toolbar label{display:flex;align-items:center;gap:6px}
+input,select,button{font:inherit;padding:7px 9px;border:1px solid #b9cbe0;border-radius:6px;background:#fff;color:#25476b}button{cursor:pointer}button:hover{background:#eef5ff}
+.pick{border:1px solid #adc3db;border-radius:6px;padding:7px 9px;background:#fff;color:#194d82;cursor:pointer}.pick:hover{background:#eef5ff}.pick input{display:none}.embedded .pick,.embedded #folderStatus{display:none}
+#q{width:300px}.muted{color:#687d92}#count{font-weight:600;color:#205f9f}
+.wrap{flex:1;min-height:0;margin:0 20px 16px;overflow:auto;border:1px solid #c9d7e8;border-radius:8px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th,td{border-right:1px solid #e4eaf2;border-bottom:1px solid #e4eaf2;padding:6px 8px;text-align:left;vertical-align:top;background:#fff}
+td{white-space:pre-wrap;overflow-wrap:anywhere}td div{width:max-content;max-width:320px}td.c div,td.n div{width:auto}
+thead th{position:sticky;white-space:nowrap}
+thead tr.h1 th{top:0;z-index:3;background:#204f81;color:#fff;cursor:pointer;user-select:none}
+thead tr.h1 th:hover{background:#2a62a0}
+thead tr.h2 th{top:var(--h1,32px);z-index:3;background:#e8f0fa;padding:4px}
+thead tr.h2 input,thead tr.h2 select{width:100%;min-width:70px;padding:4px 5px;font-size:12px}
+.sort{font-size:10px;margin-left:4px}
+th.fix,td.fix{position:sticky;left:0;z-index:2;min-width:48px}
+thead tr th.fix{z-index:5}
+tbody tr:hover td{background:#f4f9ff}tbody tr.sel td{background:#fff6d6}
+mark{background:#ffe27a;color:inherit;padding:0}
+td.c{text-align:center}td.n{text-align:right}
+.empty{padding:30px;text-align:center;color:#687d92}
+#msg{padding:0 20px 6px;color:#a52c37}</style></head><body>
+<header><h1 id="title">API一覧</h1><p class="sub">api-list.md を読み込み、表の見出し行どおりの列で表示します。ヘッダー固定・列ごとの絞り込み・キーワード検索・並べ替えができます。Webサーバー不要。</p></header>
+<div class="toolbar"><label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label><span id="folderStatus" class="muted">フォルダー未選択</span><label>キーワード検索 <input id="q" placeholder="全項目を対象（スペース区切りでAND）"></label><button id="reset">絞り込み解除</button><button id="csv">CSV出力（表示中の行）</button><span id="count"></span></div>
+<div id="msg"></div>
+<div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<script src="../common/md-map.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let TITLE='',COLS=[],ROWS=[],sortCol=-1,sortDir=1,sel=-1,VIEW=[];
+let KIND=[];
+// 列の中身から表示方法を決める（列名には依存しない）
+function detect(i){
+  const all=ROWS.map(r=>r[i]),vals=all.filter(v=>v!=='');
+  const uniq=new Set(all).size;
+  return {
+    select:uniq>1&&uniq<=15&&uniq<=all.length*0.7&&all.every(v=>v.length<=30&&!v.includes('\n')),
+    num:vals.length>0&&vals.every(v=>/^-?\d+(\.\d+)?$/.test(v)),
+    mark:vals.length>0&&vals.every(v=>/^[○〇●◎×△✓✔\-－—]$/.test(v))
+  };
+}
+// MD内の最初の表を読む。見出し行の次が区切り行であるものを表とみなす
+function parseMd(text){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(s=>s.trim());
+  const cells=s=>s.replace(/^\||(?<!\\)\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|').replace(/<br\s*\/?>/gi,'\n'));
+  const isSep=s=>s.startsWith('|')&&cells(s).every(c=>/^:?-+:?$/.test(c));
+  const at=lines.findIndex((s,i)=>s.startsWith('|')&&isSep(lines[i+1]||''));
+  if(at<0)throw Error('Markdownの表が見つかりません');
+  const cols=cells(lines[at]),rows=[],over=[];
+  for(let i=at+2;i<lines.length&&lines[i].startsWith('|');i++){
+    const c=cells(lines[i]);if(c.length>cols.length)over.push(i+1);
+    while(c.length<cols.length)c.push('');rows.push(c.slice(0,cols.length));
+  }
+  const h=lines.find(s=>s.startsWith('# '));
+  return {title:h?h.slice(2).trim():'',cols,rows,over};
+}
+function build(){
+  const head=$('head');head.replaceChildren();
+  const h1=document.createElement('tr'),h2=document.createElement('tr');h1.className='h1';h2.className='h2';
+  KIND=COLS.map((c,i)=>detect(i));
+  COLS.forEach((c,i)=>{
+    const th=document.createElement('th');th.textContent=c;if(i===0)th.className='fix';
+    const s=document.createElement('span');s.className='sort';th.append(s);
+    th.title='クリックで並べ替え（昇順→降順→解除）';
+    th.onclick=()=>{if(sortCol!==i){sortCol=i;sortDir=1}else if(sortDir===1)sortDir=-1;else sortCol=-1;render()};
+    h1.append(th);
+    const t2=document.createElement('th');if(i===0)t2.className='fix';
+    let el;
+    if(KIND[i].select){
+      el=document.createElement('select');
+      const o=document.createElement('option');o.value='';o.textContent='すべて';el.append(o);
+      for(const v of [...new Set(ROWS.map(r=>r[i]))].sort((a,b)=>a.localeCompare(b,'ja'))){
+        const op=document.createElement('option');op.value=v===''?'\u0000':v;op.textContent=v||'（空白）';el.append(op)}
+    }else{el=document.createElement('input');el.placeholder='絞込'}
+    el.dataset.col=i;el.oninput=render;t2.append(el);h2.append(t2);
+  });
+  head.append(h1,h2);
+  requestAnimationFrame(()=>document.documentElement.style.setProperty('--h1',h1.offsetHeight+'px'));
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function hl(s,words){
+  let h=esc(s);
+  for(const w of words){const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp(e,'gi'),m=>'<mark>'+m+'</mark>')}
+  return h;
+}
+function render(){
+  if(!COLS.length)return;
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const f=[...document.querySelectorAll('#head [data-col]')].map(e=>({i:+e.dataset.col,v:e.value,sel:e.tagName==='SELECT'})).filter(x=>x.v);
+  const list=ROWS.map((r,idx)=>({r,idx})).filter(({r})=>{
+    if(words.length){const line=r.join(' ').toLowerCase();if(!words.every(w=>line.includes(w)))return false}
+    return f.every(x=>x.sel?r[x.i]===(x.v==='\u0000'?'':x.v):r[x.i].toLowerCase().includes(x.v.toLowerCase()));
+  });
+  if(sortCol>=0){const num=KIND[sortCol].num;list.sort((a,b)=>{const x=a.r[sortCol],y=b.r[sortCol];return sortDir*(num?x-y:x.localeCompare(y,'ja'))})}
+  document.querySelectorAll('#head tr.h1 th').forEach((th,i)=>th.querySelector('.sort').textContent=i===sortCol?(sortDir===1?'▲':'▼'):'');
+  const body=$('body');body.replaceChildren();
+  for(const {r,idx} of list){
+    const tr=document.createElement('tr');if(idx===sel)tr.className='sel';
+    r.forEach((v,i)=>{const td=document.createElement('td');td.className=[i===0?'fix':'',KIND[i].mark?'c':KIND[i].num?'n':''].join(' ').trim();const box=document.createElement('div');box.innerHTML=hl(v,words);td.append(box);tr.append(td)});
+    tr.onclick=()=>{sel=sel===idx?-1:idx;render()};body.append(tr);
+  }
+  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=COLS.length;td.className='empty';td.textContent='該当するデータがありません';tr.append(td);body.append(tr)}
+  $('count').textContent=list.length+' / '+ROWS.length+' 件';
+  VIEW=list.map(x=>x.r);
+}
+$('q').oninput=render;
+$('reset').onclick=()=>{$('q').value='';document.querySelectorAll('#head [data-col]').forEach(e=>e.value='');sortCol=-1;render()};
+$('csv').onclick=()=>{
+  const q=s=>'"'+s.replace(/"/g,'""')+'"';
+  const txt=[COLS,...VIEW].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+txt],{type:'text/csv;charset=utf-8'}));
+  a.download=(TITLE||'一覧')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+window.ListView={parseMd,load(title,cols,rows){TITLE=title;$('title').textContent=title;document.title=title;$('q').value='';COLS=cols;ROWS=rows;sortCol=-1;sel=-1;build();render()}};
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const PATH='api-list.md',LABEL='API一覧';
+function clear(msg){ListView.load(LABEL,[],[]);$('head').replaceChildren();$('body').replaceChildren();$('count').textContent='';$('msg').textContent=msg}
+async function loadFiles(files){
+  const list=MdMap.toList(files),map=await MdMap.read(list),file=map.rows['api_list']?.file||PATH;
+    const hit=MdMap.locate(list,map,'api_list',file);
+  if(!hit){$('folderStatus').textContent='';clear('選択したフォルダー内に '+(MdMap.dir(map,'api_list')||'')+file+' がありません');return}
+  try{
+    const d=ListView.parseMd(await hit.f.text());
+    ListView.load(d.title||LABEL,d.cols,d.rows);$('folderStatus').textContent=hit.p+' を読み込みました';
+    $('msg').textContent=d.over.length?'列が見出しより多い行があります（'+d.over.join('、')+'行目）。超えた分は表示していません。':'';
+  }catch(e){clear(PATH+' の読み込み失敗：'+e.message)}
+}
+$('folder').onchange=e=>loadFiles([...e.target.files]);
+addEventListener('message',ev=>{const d=ev.data;if(d&&d.type==='folder-files'&&Array.isArray(d.entries)){document.body.classList.add('embedded');
+  loadFiles(d.entries.map(({path,file})=>{try{Object.defineProperty(file,'webkitRelativePath',{value:path})}catch(x){}return file}))}});
+for(const w of [window.parent,window.opener])if(w&&w!==window)w.postMessage({type:'viewer-ready'},'*');
+})();
+</script>
+</body></html>

@@ -27,6 +27,7 @@ td.c{text-align:center}
 <div class="toolbar"><label class="pick">設計書フォルダーを選択<input id="folder" type="file" webkitdirectory multiple></label><span id="folderStatus" class="muted">フォルダー未選択</span><label>キーワード検索 <input id="q" placeholder="全項目を対象（スペース区切りでAND）"></label><button id="reset">絞り込み解除</button><button id="csv">CSV出力（表示中の行）</button><span id="count"></span></div>
 <div id="msg"></div>
 <div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<script src="../common/md-map.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -105,8 +106,9 @@ const $=id=>document.getElementById(id);
 const PATH='feature-list.md';
 async function loadFiles(files){
   try{
-    const hit=files.map(f=>({f,p:(f.webkitRelativePath||f.name).replace(/\\/g,'/')})).filter(x=>x.p===PATH||x.p.endsWith('/'+PATH)).sort((a,b)=>a.p.length-b.p.length)[0];
-    if(!hit)throw Error('選択したフォルダー内に '+PATH+' がありません');
+    const list=MdMap.toList(files),map=await MdMap.read(list),file=map.rows['feature']?.file||PATH;
+    const hit=MdMap.locate(list,map,'feature',file);
+    if(!hit)throw Error('選択したフォルダー内に '+(MdMap.dir(map,'feature')||'')+file+' がありません');
     const d=FeatureList.parseMd(await hit.f.text());
     FeatureList.load(d.cols,d.rows);$('msg').textContent='';$('folderStatus').textContent=hit.p+' を読み込みました';
   }catch(e){$('msg').textContent='読み込み失敗：'+e.message}

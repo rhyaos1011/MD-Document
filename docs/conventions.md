@@ -80,7 +80,7 @@ MDは関係一覧形式で管理し、マトリクスはHTMLで生成する。�
 
 ## ER図
 
-構成するMD:
+構成するMD（`table-list.md` はテーブル一覧と共通で、CRUD図も参照する）:
 
 - `table-list.md`: テーブル物理名、論理名、業務分類、表示順
 - `column-definitions.md`: 全テーブルの項目定義（PK区分、FK区分、FK参照先、UNIQUE制約、NULL許容、複合キーの構成）
