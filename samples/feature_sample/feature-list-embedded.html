@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>機能一覧（データ埋め込み版）</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#23374e;font:13px system-ui,"Meiryo",sans-serif;height:100vh;display:flex;flex-direction:column}
+header{padding:14px 20px 0}h1{font-size:20px;margin:0 0 4px}.sub{color:#60778d;margin:0 0 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 10px}.toolbar label{display:flex;align-items:center;gap:6px}
+input,select,button{font:inherit;padding:7px 9px;border:1px solid #b9cbe0;border-radius:6px;background:#fff;color:#25476b}button{cursor:pointer}button:hover{background:#eef5ff}
+.pick{border:1px solid #adc3db;border-radius:6px;padding:7px 9px;background:#fff;color:#194d82;cursor:pointer}.pick:hover{background:#eef5ff}.pick input{display:none}.embedded .pick,.embedded #folderStatus{display:none}
+#q{width:300px}.muted{color:#687d92}#count{font-weight:600;color:#205f9f}
+.wrap{flex:1;min-height:0;margin:0 20px 16px;overflow:auto;border:1px solid #c9d7e8;border-radius:8px;background:#fff}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{border-right:1px solid #e4eaf2;border-bottom:1px solid #e4eaf2;padding:6px 8px;text-align:left;vertical-align:top;background:#fff;max-width:320px}
+td{white-space:pre-wrap;word-break:break-all}
+thead th{position:sticky;white-space:nowrap}
+thead tr.h1 th{top:0;z-index:3;background:#204f81;color:#fff;cursor:pointer;user-select:none}
+thead tr.h1 th:hover{background:#2a62a0}
+thead tr.h2 th{top:var(--h1,32px);z-index:3;background:#e8f0fa;padding:4px}
+thead tr.h2 input,thead tr.h2 select{width:100%;min-width:70px;padding:4px 5px;font-size:12px}
+.sort{font-size:10px;margin-left:4px}
+th.fix,td.fix{position:sticky;left:0;z-index:2;min-width:48px;text-align:right}
+thead th.fix{z-index:5}
+tbody tr:hover td{background:#f4f9ff}tbody tr.sel td{background:#fff6d6}
+mark{background:#ffe27a;color:inherit;padding:0}
+td.c{text-align:center}
+.empty{padding:30px;text-align:center;color:#687d92}
+#msg{padding:0 20px 6px;color:#a52c37}</style></head><body>
+<header><h1>機能一覧（データ埋め込み版）</h1><p class="sub">データはこのHTML内に直接入っています。ファイル選択は不要で、HTMLを開くだけで表示されます。ヘッダー固定・列ごとの絞り込み・キーワード検索・並べ替えができます。</p></header>
+<div class="toolbar"><label>キーワード検索 <input id="q" placeholder="全項目を対象（スペース区切りでAND）"></label><button id="reset">絞り込み解除</button><button id="csv">CSV出力（表示中の行）</button><span id="count"></span></div>
+<div id="msg"></div>
+<div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<script>
+// ===== データ（1行 = 画面の1行）。行の追加・削除・並べ替えはこの配列を編集するだけ =====
+// No. は自動採番なので書かない。各行の列順は下の COLS と同じ。
+const COLS = [
+ 'No.', '業務分類ID', '業務分類名', '業務ID', '業務名', '業務機能ID', '業務機能名',
+ 'オンライン', 'バッチ', '画面', '帳票', '入出力ファイル', 'システム間IF（I/O）', '外部システム',
+ '前提条件', 'トリガ', '時限', '概要', '重要プログラム', '備考'
+];
+const DATA = [
+//  業務分類ID, 業務分類名, 業務ID, 業務名, 業務機能ID, 業務機能名, オンライン, バッチ, 画面, 帳票, 入出力ファイル, システム間IF, 外部システム, 前提条件, トリガ, 時限, 概要, 重要プログラム, 備考
+ ['BC01', '受注管理', 'BZ0101', '受注登録', 'F0101001', '受注入力', '○', '', 'SCR-002 受注登録画面', '', '', '', '', 'ログイン済みであること', 'ユーザー操作', '随時', '受注内容を入力し登録する。', 'OrderRegisterService', '在庫引当を同期実行'],
+ ['BC01', '受注管理', 'BZ0101', '受注登録', 'F0101002', '受注内容確認', '○', '', 'SCR-003 受注確認画面', '', '', '', '', '受注入力済みであること', 'ユーザー操作', '随時', '登録前に受注内容を確認する。', 'OrderConfirmService', ''],
+ ['BC01', '受注管理', 'BZ0101', '受注登録', 'F0101003', 'EDI受注取込', '', '○', '', '受注取込結果リスト', 'EDI受注ファイル（入力）', 'EDI受注IF（受信）', '取引先EDI', '取引先がファイルを送信済みであること', 'ジョブスケジューラ', '毎日 06:00', '取引先EDIの受注データを取り込み受注テーブルへ登録する。', 'EdiOrderImportBatch', 'エラー行はスキップしリストに出力'],
+ ['BC01', '受注管理', 'BZ0102', '受注変更・取消', 'F0102001', '受注変更', '○', '', 'SCR-004 受注変更画面', '', '', '', '', '受注が出荷指示前であること', 'ユーザー操作', '随時', '登録済み受注の数量・納期を変更する。', 'OrderUpdateService', '出荷指示後は変更不可'],
+ ['BC01', '受注管理', 'BZ0102', '受注変更・取消', 'F0102002', '受注取消', '○', '', 'SCR-005 受注取消画面', '', '', '', '', '受注が出荷指示前であること', 'ユーザー操作', '随時', '登録済み受注を取り消し、引当済み在庫を戻す。', 'OrderCancelService', ''],
+ ['BC01', '受注管理', 'BZ0103', '受注照会', 'F0103001', '受注一覧照会', '○', '', 'SCR-001 受注一覧画面', '', '', '', '', 'ログイン済みであること', 'ユーザー操作', '随時', '条件を指定して受注を検索・一覧表示する。', 'OrderSearchService', ''],
+ ['BC01', '受注管理', 'BZ0103', '受注照会', 'F0103002', '受注一覧出力', '', '○', '', '受注一覧表', '', '', '', '', 'ジョブスケジューラ', '毎日 22:00', '当日分の受注一覧表を帳票出力する。', 'OrderListReportBatch', ''],
+ ['BC02', '在庫管理', 'BZ0201', '入庫', 'F0201001', '入荷検品', '○', '', 'SCR-101 入荷検品画面', '入荷検品票', '', '', '', '発注データが存在すること', 'ユーザー操作', '随時', '入荷商品を発注データと突合して検品する。', 'ReceivingInspectService', 'ハンディ端末からも利用'],
+ ['BC02', '在庫管理', 'BZ0201', '入庫', 'F0201002', '入庫確定', '', '○', '', '入庫確定リスト', '', '', '', '入荷検品が完了していること', '前処理完了', '毎日 18:00', '検品結果をもとに在庫を加算し入庫を確定する。', 'ReceivingFixBatch', ''],
+ ['BC02', '在庫管理', 'BZ0202', '在庫照会', 'F0202001', '在庫照会', '○', '', 'SCR-102 在庫照会画面', '', '', '', '', 'ログイン済みであること', 'ユーザー操作', '随時', '商品・倉庫単位で現在庫を照会する。', 'StockSearchService', ''],
+ ['BC02', '在庫管理', 'BZ0203', '棚卸', 'F0203001', '棚卸差異集計', '', '○', '', '棚卸差異リスト', '棚卸実績ファイル（入力）', '', '', '棚卸実績が入力済みであること', 'ジョブスケジューラ', '月末 23:00', '帳簿在庫と実棚の差異を集計する。', 'InventoryDiffBatch', ''],
+ ['BC03', '出荷管理', 'BZ0301', '出荷指示', 'F0301001', '出荷指示作成', '', '○', '', '出荷指示書', '', '', '', '受注が引当済みであること', 'ジョブスケジューラ', '毎日 08:00', '引当済みの受注から出荷指示データを作成する。', 'ShipInstructBatch', '締め時刻は倉庫ごとに設定'],
+ ['BC03', '出荷管理', 'BZ0301', '出荷指示', 'F0301002', '出荷指示照会', '○', '', 'SCR-201 出荷指示照会画面', '', '', '', '', '出荷指示が作成済みであること', 'ユーザー操作', '随時', '出荷指示の状況を照会する。', 'ShipInstructSearchService', ''],
+ ['BC03', '出荷管理', 'BZ0302', '出荷実績', 'F0302001', '出荷実績登録', '○', '', 'SCR-202 出荷実績登録画面', '納品書', '', '物流システムIF（送信）', '物流システム', '出荷指示が作成済みであること', 'ユーザー操作', '随時', '出荷実績を登録し、物流システムへ連携する。', 'ShipResultService', '納品書を同時に印刷'],
+ ['BC03', '出荷管理', 'BZ0302', '出荷実績', 'F0302002', '出荷実績連携', '', '○', '', '', '出荷実績ファイル（出力）', '物流システムIF（送信）', '物流システム', '出荷実績が登録済みであること', 'ジョブスケジューラ', '毎時 00分', '出荷実績を物流システムへ送信する。', 'ShipResultSendBatch', '失敗時は3回までリトライ'],
+ ['BC04', '請求管理', 'BZ0401', '請求', 'F0401001', '請求データ作成', '', '○', '', '請求書', '', '会計システムIF（送信）', '会計システム', '出荷実績が確定していること', 'ジョブスケジューラ', '毎月末 23:30', '月次で請求データを作成し請求書を出力する。', 'BillingCreateBatch', '請求締日は取引先マスタ参照'],
+ ['BC04', '請求管理', 'BZ0401', '請求', 'F0401002', '請求照会', '○', '', 'SCR-301 請求照会画面', '', '', '', '', '請求データが作成済みであること', 'ユーザー操作', '随時', '請求内容を照会する。', 'BillingSearchService', ''],
+ ['BC04', '請求管理', 'BZ0402', '入金', 'F0402001', '入金消込', '', '○', '', '入金消込リスト', '入金明細ファイル（入力）', '銀行入金IF（受信）', '銀行', '入金明細ファイルが受信済みであること', 'ジョブスケジューラ', '毎日 09:00', '入金明細と請求データを突合して消込する。', 'PaymentMatchBatch', '未消込は翌日再処理'],
+ ['BC05', 'マスタ管理', 'BZ0501', '顧客マスタ', 'F0501001', '顧客登録・変更', '○', '', 'SCR-401 顧客マスタ画面', '', '', '', '', 'マスタ管理権限があること', 'ユーザー操作', '随時', '顧客情報の登録・変更・削除を行う。', 'CustomerMasterService', '変更履歴を保持'],
+ ['BC05', 'マスタ管理', 'BZ0502', '商品マスタ', 'F0502001', '商品マスタ取込', '', '○', '', '商品取込結果リスト', '商品マスタファイル（入力）', '基幹システムIF（受信）', '基幹システム', '基幹システムがファイルを送信済みであること', 'ジョブスケジューラ', '毎日 05:00', '基幹システムの商品マスタを取り込む。', 'ProductImportBatch', '全件洗い替え'],
+ ['BC06', '共通', 'BZ0601', '認証・認可', 'F0601001', 'ログイン', '○', '', 'SCR-000 ログイン画面', '', '', '', '', 'ユーザーが登録済みであること', 'ユーザー操作', '随時', 'ID・パスワードで認証し、権限を判定する。', 'AuthService', '5回連続失敗でロック'],
+ ['BC06', '共通', 'BZ0602', '運用', 'F0602001', 'ログ退避', '', '○', '', '', 'アプリログ（入力）、退避ファイル（出力）', '', '', '', 'ジョブスケジューラ', '毎日 03:00', 'アプリケーションログを退避・圧縮する。', 'LogArchiveBatch', '保存期間は90日'],
+];
+</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let COLS=[],ROWS=[],sortCol=-1,sortDir=1,sel=-1,VIEW=[];
+const CAT=new Set(['業務分類ID','業務分類名','業務ID','業務名','オンライン','バッチ','外部システム','トリガ','時限']);
+const CENTER=new Set(['オンライン','バッチ']);
+function parseMd(text){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(s=>s.trim().startsWith('|'));
+  if(lines.length<2)throw Error('Markdownの表が見つかりません');
+  const cells=s=>s.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|'));
+  const cols=cells(lines[0]);
+  return {cols,rows:lines.slice(2).map(l=>{const c=cells(l);while(c.length<cols.length)c.push('');return c.slice(0,cols.length)})};
+}
+function build(){
+  const head=$('head');head.replaceChildren();
+  const h1=document.createElement('tr'),h2=document.createElement('tr');h1.className='h1';h2.className='h2';
+  COLS.forEach((c,i)=>{
+    const th=document.createElement('th');th.textContent=c;if(i===0)th.className='fix';
+    const s=document.createElement('span');s.className='sort';th.append(s);
+    th.title='クリックで並べ替え（昇順→降順→解除）';
+    th.onclick=()=>{if(sortCol!==i){sortCol=i;sortDir=1}else if(sortDir===1)sortDir=-1;else sortCol=-1;render()};
+    h1.append(th);
+    const t2=document.createElement('th');if(i===0)t2.className='fix';
+    let el;
+    if(CAT.has(c)){
+      el=document.createElement('select');
+      const o=document.createElement('option');o.value='';o.textContent='すべて';el.append(o);
+      for(const v of [...new Set(ROWS.map(r=>r[i]))].sort((a,b)=>a.localeCompare(b,'ja'))){
+        const op=document.createElement('option');op.value=v===''?'\u0000':v;op.textContent=v||'（空白）';el.append(op)}
+    }else{el=document.createElement('input');el.placeholder='絞込'}
+    el.dataset.col=i;el.oninput=render;t2.append(el);h2.append(t2);
+  });
+  head.append(h1,h2);
+  requestAnimationFrame(()=>document.documentElement.style.setProperty('--h1',h1.offsetHeight+'px'));
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function hl(s,words){
+  let h=esc(s);
+  for(const w of words){const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp(e,'gi'),m=>'<mark>'+m+'</mark>')}
+  return h;
+}
+function render(){
+  if(!COLS.length)return;
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const f=[...document.querySelectorAll('#head [data-col]')].map(e=>({i:+e.dataset.col,v:e.value,sel:e.tagName==='SELECT'})).filter(x=>x.v);
+  const list=ROWS.map((r,idx)=>({r,idx})).filter(({r})=>{
+    if(words.length){const line=r.join(' ').toLowerCase();if(!words.every(w=>line.includes(w)))return false}
+    return f.every(x=>x.sel?r[x.i]===(x.v==='\u0000'?'':x.v):r[x.i].toLowerCase().includes(x.v.toLowerCase()));
+  });
+  if(sortCol>=0){const num=COLS[sortCol]==='No.';list.sort((a,b)=>{const x=a.r[sortCol],y=b.r[sortCol];return sortDir*(num?x-y:x.localeCompare(y,'ja'))})}
+  document.querySelectorAll('#head tr.h1 th').forEach((th,i)=>th.querySelector('.sort').textContent=i===sortCol?(sortDir===1?'▲':'▼'):'');
+  const body=$('body');body.replaceChildren();
+  for(const {r,idx} of list){
+    const tr=document.createElement('tr');if(idx===sel)tr.className='sel';
+    r.forEach((v,i)=>{const td=document.createElement('td');if(i===0)td.className='fix';else if(CENTER.has(COLS[i]))td.className='c';td.innerHTML=hl(v,words);tr.append(td)});
+    tr.onclick=()=>{sel=sel===idx?-1:idx;render()};body.append(tr);
+  }
+  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=COLS.length;td.className='empty';td.textContent='該当する機能がありません';tr.append(td);body.append(tr)}
+  $('count').textContent=list.length+' / '+ROWS.length+' 件';
+  VIEW=list.map(x=>x.r);
+}
+$('q').oninput=render;
+$('reset').onclick=()=>{$('q').value='';document.querySelectorAll('#head [data-col]').forEach(e=>e.value='');sortCol=-1;render()};
+$('csv').onclick=()=>{
+  const q=s=>'"'+s.replace(/"/g,'""')+'"';
+  const txt=[COLS,...VIEW].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+txt],{type:'text/csv;charset=utf-8'}));
+  a.download='機能一覧.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+window.FeatureList={parseMd,load(cols,rows){COLS=cols;ROWS=rows;sortCol=-1;sel=-1;build();render()}};
+})();
+</script>
+<script>
+FeatureList.load(COLS,DATA.map((r,i)=>[String(i+1),...r]));
+</script>
+</body></html>

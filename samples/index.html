@@ -58,6 +58,8 @@ const $=id=>document.getElementById(id);
 // ビューアの実装。キーは toc.md の「ビューア」列に書く名前。
 // url は目次HTMLからの相対パス。list(entries) は、フォルダー内から開ける設計書を {id,label} の配列で返す。
 const IMPL={
+  feature:{url:'feature_sample/feature-list-viewer.html',
+   list:async es=>es.some(e=>/(^|\/)feature-list\.md$/.test(e.path))?[{label:'機能一覧（全体）'}]:[]},
   crud:{url:'crud_sample/crud-viewer.html',
    list:async es=>es.some(e=>/(^|\/)crud\.md$/.test(e.path))?[{label:'CRUD図（全体）'}]:[]},
   er:{url:'er_sample/er-viewer.html',
@@ -76,7 +78,7 @@ const IMPL={
 
 // toc.md が無いときに使う既定のメニュー。[工程, 分類, 設計書名, ビューア]
 const DEFAULT_MENU=[
-  ['基本設計','全体','機能一覧',''],['基本設計','全体','CRUD図','crud'],
+  ['基本設計','全体','機能一覧','feature'],['基本設計','全体','CRUD図','crud'],
   ['基本設計','DB','ER図','er'],
   ['基本設計','共通','メッセージ一覧',''],['基本設計','共通','コード定義',''],
   ['詳細設計','画面','画面設計書','screen'],['詳細設計','画面','帳票設計書',''],
