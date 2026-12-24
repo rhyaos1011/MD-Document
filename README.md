@@ -71,7 +71,7 @@
 
 5. `samples/viewer/index.html` を再読み込みして、フォルダーを選び直します。「コード定義」の件数が `1` になれば完了です。
 
-`toc.md` や `viewer-map.md` が無いフォルダーでも使う場合は、`index.html` の `DEFAULT_MENU` と `DEFAULT_MAP` にも追加します。
+目次から開くには、設計書フォルダーに `toc.md`（メニュー）と `viewer-map.md`（対応表）の両方が必要です。
 
 ### そのほかの場合
 
