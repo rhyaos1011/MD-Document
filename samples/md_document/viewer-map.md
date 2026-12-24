@@ -1,7 +1,8 @@
 # ビューア対応表
 
 設計書フォルダーと、表示に使うビューアの対応です。目次（`viewer/index.html`）と各ビューアがこの表を読みます。
-フォルダー名を変える場合は、この表の「設計書フォルダー」も同じ名前にしてください。
+フォルダーは `工程/分類/設計書名` の階層にしています。移動や改名をする場合は、この表の「設計書フォルダー」も合わせてください。
+メニューに2回出る設計書（機能一覧、画面一覧など）は、実体を1か所に置き、同じフォルダーを読みます。
 
 - ビューア名: `toc.md` のビューア列に書く名前
 - 設計書フォルダー: このファイルがあるフォルダーからの相対パス
@@ -11,12 +12,13 @@
 
 | ビューア名 | 設計書フォルダー | 対象ファイル | ビューアHTML |
 |---|---|---|---|
-| feature | 機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
-| screen_list | 画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
-| api_list | API一覧 | api-list.md | api_list/api-list-viewer.html |
-| message_list | メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
-| batch_list | バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
-| table_list | テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
-| crud | CRUD図 | crud.md | crud/crud-viewer.html |
-| er | ER図 | er-relations.md | er/er-viewer.html |
-| screen | 画面設計書 | screens/ | screen/screen-design.html |
+| feature | 要件定義/業務機能定義/機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
+| screen_list | 要件定義/画面定義/画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
+| screen | 要件定義/画面定義/画面レイアウト定義書 | screens/ | screen/screen-design.html |
+| api_list | 基本設計/全体/API一覧 | api-list.md | api_list/api-list-viewer.html |
+| message_list | 基本設計/共通/メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
+| batch_list | 基本設計/全体/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
+| table_list | 基本設計/DB/テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
+| crud | 基本設計/全体/CRUD図 | crud.md | crud/crud-viewer.html |
+| er | 基本設計/DB/ER図 | er-relations.md | er/er-viewer.html |
+
