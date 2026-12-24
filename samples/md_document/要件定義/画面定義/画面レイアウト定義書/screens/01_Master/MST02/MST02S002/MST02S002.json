@@ -1,0 +1,58 @@
+{
+  "screenId": "MST02S002",
+  "screenName": "顧客検索画面",
+  "captures": [
+    {
+      "captureId": "01",
+      "title": "検索ボタン押下前",
+      "image": "MST02S002-01.png"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "name": "顧客コード",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "顧客コードのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 18.3,
+          "y": 38
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "顧客名",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "顧客名のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 45.8,
+          "y": 38
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "検索",
+      "type": "ボタン",
+      "required": "－",
+      "length": "－",
+      "desc": "検索のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 90.8,
+          "y": 38
+        }
+      ]
+    }
+  ]
+}

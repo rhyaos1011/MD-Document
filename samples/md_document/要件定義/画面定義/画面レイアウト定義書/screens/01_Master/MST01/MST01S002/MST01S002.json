@@ -1,16 +1,11 @@
 {
-  "screenId": "SCR-002",
-  "screenName": "ユーザー一覧",
+  "screenId": "MST01S002",
+  "screenName": "ユーザー登録",
   "captures": [
     {
       "captureId": "01",
-      "title": "検索ボタン押下前",
-      "image": "SCR-002-01.png"
-    },
-    {
-      "captureId": "02",
-      "title": "検索ボタン押下後",
-      "image": "SCR-002-02.png"
+      "title": "登録ボタン押下前",
+      "image": "MST01S002-01.png"
     }
   ],
   "items": [
@@ -31,11 +26,11 @@
     },
     {
       "no": 2,
-      "name": "状態",
-      "type": "セレクト",
+      "name": "メールアドレス",
+      "type": "テキスト",
       "required": "－",
       "length": "－",
-      "desc": "状態のサンプル項目",
+      "desc": "メールアドレスのサンプル項目",
       "markers": [
         {
           "captureId": "01",
@@ -46,31 +41,16 @@
     },
     {
       "no": 3,
-      "name": "検索",
+      "name": "登録",
       "type": "ボタン",
       "required": "－",
       "length": "－",
-      "desc": "検索のサンプル項目",
+      "desc": "登録のサンプル項目",
       "markers": [
         {
           "captureId": "01",
           "x": 84,
           "y": 32
-        }
-      ]
-    },
-    {
-      "no": 4,
-      "name": "検索結果一覧",
-      "type": "テーブル",
-      "required": "－",
-      "length": "－",
-      "desc": "検索結果一覧のサンプル項目",
-      "markers": [
-        {
-          "captureId": "02",
-          "x": 47,
-          "y": 64
         }
       ]
     }

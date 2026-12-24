@@ -1,0 +1,73 @@
+{
+  "screenId": "MST02S001",
+  "screenName": "顧客マスタ画面",
+  "captures": [
+    {
+      "captureId": "01",
+      "title": "登録ボタン押下前",
+      "image": "MST02S001-01.png"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "name": "顧客コード",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "顧客コードのサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 18.3,
+          "y": 38
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "顧客名",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "顧客名のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 40.2,
+          "y": 38
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "電話番号",
+      "type": "テキスト",
+      "required": "－",
+      "length": "－",
+      "desc": "電話番号のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 74.2,
+          "y": 38
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "name": "登録",
+      "type": "ボタン",
+      "required": "－",
+      "length": "－",
+      "desc": "登録のサンプル項目",
+      "markers": [
+        {
+          "captureId": "01",
+          "x": 90.8,
+          "y": 38
+        }
+      ]
+    }
+  ]
+}

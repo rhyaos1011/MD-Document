@@ -1,11 +1,11 @@
 {
-  "screenId": "SCR-001",
+  "screenId": "SYS01S001",
   "screenName": "ログイン画面",
   "captures": [
     {
       "captureId": "01",
       "title": "ログイン画面",
-      "image": "SCR-001-01.png"
+      "image": "SYS01S001-01.png"
     }
   ],
   "items": [

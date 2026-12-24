@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画面一覧のデザイン案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px system-ui,'Meiryo',sans-serif;background:#f3f6fa;color:#20344a}
+header{padding:12px 20px 0}
+h1{font-size:19px;margin:0 0 8px}
+h3{font-size:14px;color:#194d82;margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid #d6e1ed}
+button,input,select{font:inherit;border:1px solid #adc3db;border-radius:7px;background:white;color:#194d82;padding:6px 10px}
+button{cursor:pointer}button:hover{background:#eef5ff}
+.on,.on:hover{background:#1c62a3;color:white}
+#menu{display:flex;flex-wrap:wrap;gap:6px}
+#note{color:#63788d;margin:8px 0}
+main{flex:1;min-height:0;margin:0 20px 16px;background:white;border:1px solid #d6e1ed;border-radius:11px;padding:12px 16px;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow:auto}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #e6edf5}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{min-width:82px;text-align:center;background:#e3effc;color:#194d82;border-radius:5px;padding:2px 8px;font-size:12px}
+.open{padding:2px 10px;font-size:12px}
+.muted{color:#63788d;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.split{flex:1;min-height:0;display:flex;gap:12px}
+.side{overflow:auto;width:230px;flex:none;border-right:1px solid #e6edf5;padding-right:8px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer}
+.item:hover{background:#eef5ff}.item.sel{background:#e3effc;font-weight:600}
+details{border-bottom:1px solid #e6edf5}summary{cursor:pointer;padding:7px 0;font-weight:600;color:#194d82}
+details details{margin-left:20px;border:0}details details summary{font-weight:400}
+details .row{margin-left:40px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6edf5;white-space:nowrap}
+th{position:sticky;top:0;background:#204d7e;color:white;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{border:1px solid #d6e1ed;border-radius:9px;padding:12px;cursor:pointer}.card:hover{background:#eef5ff}
+.card b{display:block;margin-bottom:4px}
+.blocks{columns:250px;column-gap:18px}
+.block{break-inside:avoid;margin-bottom:10px}.block h3{margin:0 0 3px}
+.block a{display:block;cursor:pointer;font-size:12px;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.block a:hover{background:#eef5ff}
+.thumb{height:100px;background:linear-gradient(#245683 0 18%,#eef3f8 18% 32%,white 32% 62%,#eef3f8 62%);border-radius:5px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>画面一覧のデザイン案（ダミー<span id="total"></span>件）</h1>
+  <div id="menu"></div>
+  <p id="note"></p>
+</header>
+<main id="view"></main>
+<script>
+(()=>{'use strict';
+const CATS=[['01_Master','MST','マスタ'],['02_Order','ORD','受注'],['03_Purchase','PUR','発注'],['04_Stock','STK','在庫'],['05_Shipping','SHP','出荷'],['06_Billing','BIL','請求'],['07_Payment','PAY','入金'],['08_System','SYS','システム'],['09_Report','RPT','帳票'],['10_Sales','SAL','売上'],['11_Cost','CST','原価'],['12_Quality','QLT','品質'],['13_Production','PRD','生産'],['14_Interface','IFC','外部連携']];
+const KINDS=['一覧','登録','変更','照会','検索','確認','取込'];
+const S=[];
+CATS.forEach(([cat,code,jp],c)=>{for(let s=1;s<=3+c%2;s++){const sub=code+'0'+s;
+  for(let n=1;n<=5+(c+s)%4;n++)S.push({cat,sub,id:sub+'S'+String(n).padStart(3,'0'),name:jp+['情報','明細','区分','履歴'][s-1]+KINDS[(n-1)%7]})}});
+
+const $=id=>document.getElementById(id);
+const E=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
+const uniq=(list,k)=>[...new Set(list.map(x=>x[k]))];
+const hit=(x,q)=>!q||(x.id+' '+x.name+' '+x.cat+' '+x.sub).toLowerCase().includes(q.toLowerCase());
+const by=(k,v,list=S)=>list.filter(x=>x[k]===v);
+const row=(x,extra)=>E('div',{className:'row'},extra,E('span',{className:'badge',textContent:x.id}),E('span',{className:'grow',textContent:x.name}),E('button',{className:'open',textContent:'開く ↗'}));
+const grouped=(box,list)=>{for(const sub of uniq(list,'sub')){const g=by('sub',sub,list);box.append(E('h3',{textContent:g[0].cat+' / '+sub}),...g.map(x=>row(x)))}};
+const side=(items,sel,pick)=>E('div',{className:'side'},...items.map(([k,n])=>E('div',{className:'item'+(k===sel?' sel':''),onclick:()=>pick(k)},E('span',{textContent:k}),E('span',{className:'muted',textContent:n}))));
+const search=(draw,ph)=>E('input',{type:'search',placeholder:ph||'画面ID・画面名で検索',oninput:e=>draw(e.target.value)});
+
+const D=[
+['折りたたみツリー','分類を開いて画面を探します。今の表示に最も近い形です。',v=>{
+  const box=E('div',{className:'scroll'});
+  const tree=q=>{box.replaceChildren();const list=S.filter(x=>hit(x,q));
+    for(const cat of uniq(list,'cat')){const c=by('cat',cat,list);
+      box.append(E('details',{open:!!q},E('summary',{textContent:cat+'（'+c.length+'）'}),
+        ...uniq(c,'sub').map(sub=>E('details',{open:!!q},E('summary',{textContent:sub+'（'+by('sub',sub,c).length+'）'}),...by('sub',sub,c).map(x=>row(x))))))}};
+  v.append(E('div',{className:'bar'},search(tree),E('button',{textContent:'すべて開く',onclick:()=>box.querySelectorAll('details').forEach(d=>d.open=true)}),E('button',{textContent:'すべて閉じる',onclick:()=>box.querySelectorAll('details').forEach(d=>d.open=false)})),box);tree('')}],
+['左ツリー＋右一覧','左で分類を選び、右にその分類の画面を表示します。',v=>{
+  let cat=CATS[0][0],sub='';
+  const draw=()=>{const tree=E('div',{className:'side'});
+    for(const c of uniq(S,'cat')){tree.append(E('div',{className:'item'+(c===cat&&!sub?' sel':''),onclick:()=>{cat=c;sub='';draw()}},E('span',{textContent:(c===cat?'▼ ':'▶ ')+c}),E('span',{className:'muted',textContent:by('cat',c).length})));
+      if(c===cat)for(const s of uniq(by('cat',c),'sub'))tree.append(E('div',{className:'item'+(s===sub?' sel':''),onclick:()=>{sub=s;draw()}},E('span',{textContent:'　　'+s}),E('span',{className:'muted',textContent:by('sub',s).length})))}
+    const box=E('div',{className:'scroll'});grouped(box,sub?by('sub',sub):by('cat',cat));
+    v.replaceChildren(E('div',{className:'split'},tree,box))};
+  draw()}],
+['3列ドリルダウン','大分類、小分類、画面の順に左から選びます。',v=>{
+  let cat=CATS[0][0],sub='MST01';
+  const draw=()=>{const box=E('div',{className:'scroll'});box.append(...by('sub',sub).map(x=>row(x)));
+    v.replaceChildren(E('div',{className:'split'},
+      side(uniq(S,'cat').map(c=>[c,by('cat',c).length]),cat,k=>{cat=k;sub=by('cat',k)[0].sub;draw()}),
+      side(uniq(by('cat',cat),'sub').map(s=>[s,by('sub',s).length]),sub,k=>{sub=k;draw()}),box))};
+  draw()}],
+['大分類タブ','大分類をタブで切り替え、小分類は見出しで区切ります。',v=>{
+  const draw=cat=>{const box=E('div',{className:'scroll'});grouped(box,by('cat',cat));
+    v.replaceChildren(E('div',{className:'bar'},...uniq(S,'cat').map(c=>E('button',{className:c===cat?'on':'',textContent:c,onclick:()=>draw(c)}))),box)};
+  draw(CATS[0][0])}],
+['検索＋絞り込みボタン','IDや名称の一部を入力するか、分類と画面の種類で絞ります。',v=>{
+  let q='',cat='',kind='';const box=E('div',{className:'scroll'}),chips=E('div',{}),count=E('span',{className:'muted'});
+  const chip=(label,on,fn)=>E('button',{className:'open'+(on?' on':''),textContent:label,onclick:fn});
+  const draw=()=>{const list=S.filter(x=>hit(x,q)&&(!cat||x.cat===cat)&&(!kind||x.name.endsWith(kind)));
+    chips.replaceChildren(E('div',{className:'bar'},...uniq(S,'cat').map(c=>chip(c,c===cat,()=>{cat=cat===c?'':c;draw()}))),
+      E('div',{className:'bar'},...KINDS.map(k=>chip(k,k===kind,()=>{kind=kind===k?'':k;draw()}))));
+    count.textContent=list.length+'件';box.replaceChildren(...list.map(x=>row(x,E('span',{className:'muted',textContent:x.cat+' / '+x.sub}))))};
+  v.append(E('div',{className:'bar'},search(s=>{q=s;draw()}),count),chips,box);draw()}],
+['一覧表','全件を表にします。見出しで並べ替え、入力欄で絞り込みます。',v=>{
+  let q='',key='id',asc=1;const keys=[['cat','大分類'],['sub','小分類'],['id','画面ID'],['name','画面名']],box=E('div',{className:'scroll'}),count=E('span',{className:'muted'});
+  const draw=()=>{const list=S.filter(x=>hit(x,q)).sort((a,b)=>asc*a[key].localeCompare(b[key],'ja'));count.textContent=list.length+'件';
+    box.replaceChildren(E('table',{},E('thead',{},E('tr',{},...keys.map(([k,l])=>E('th',{textContent:l+(k===key?(asc>0?' ▲':' ▼'):''),onclick:()=>{asc=k===key?-asc:1;key=k;draw()}})),E('th',{}))),
+      E('tbody',{},...list.map(x=>E('tr',{},...keys.map(([k])=>E('td',{textContent:x[k]})),E('td',{},E('button',{className:'open',textContent:'開く ↗'})))))))};
+  v.append(E('div',{className:'bar'},search(s=>{q=s;draw()}),count),box);draw()}],
+['カードで段階表示','大分類のカードから順にたどり、上の階層リンクで戻ります。',v=>{
+  const draw=(cat,sub)=>{const box=E('div',{className:'scroll'});
+    const card=(title,n,fn)=>E('div',{className:'card',onclick:fn},E('b',{textContent:title}),E('span',{className:'muted',textContent:n+'画面'}));
+    if(sub)box.append(...by('sub',sub).map(x=>row(x)));
+    else box.append(E('div',{className:'cards'},...(cat?uniq(by('cat',cat),'sub').map(s=>card(s,by('sub',s).length,()=>draw(cat,s))):CATS.map(([c,,jp])=>card(c+'　'+jp,by('cat',c).length,()=>draw(c))))));
+    v.replaceChildren(E('div',{className:'bar'},E('button',{textContent:'全分類',onclick:()=>draw()}),cat?E('button',{textContent:'› '+cat,onclick:()=>draw(cat)}):null,sub?E('span',{textContent:'› '+sub}):null),box)};
+  draw()}],
+['全件の高密度表示','全画面を段組みで並べ、スクロールとブラウザの検索（Ctrl+F）で探します。',v=>{
+  const box=E('div',{className:'blocks'});
+  for(const sub of uniq(S,'sub')){const g=by('sub',sub);box.append(E('div',{className:'block'},E('h3',{textContent:g[0].cat+' / '+sub}),...g.map(x=>E('a',{textContent:x.id+'　'+x.name}))))}
+  v.append(E('div',{className:'scroll'},box))}],
+['画面サムネイル','画面の見た目で探します。画像は代わりの図形です。',v=>{
+  const draw=sub=>{const box=E('div',{className:'scroll'},E('div',{className:'cards'},...by('sub',sub).map(x=>E('div',{className:'card'},E('div',{className:'thumb'}),E('b',{textContent:x.name}),E('span',{className:'muted',textContent:x.id})))));
+    v.replaceChildren(E('div',{className:'bar'},E('select',{onchange:e=>draw(e.target.value)},...uniq(S,'cat').map(c=>E('optgroup',{label:c},...uniq(by('cat',c),'sub').map(s=>E('option',{value:s,textContent:s,selected:s===sub}))))),E('span',{className:'muted',textContent:by('sub',sub).length+'画面'})),box)};
+  draw('MST01')}],
+['お気に入り・最近開いた画面','よく使う画面を上に固定し、他は検索して開きます。保存はこの画面内だけの仮の動きです。',v=>{
+  const fav=new Set(['MST01S001','ORD01S002']),recent=['SYS01S001','STK02S003','BIL01S001'];let q='';
+  const box=E('div',{className:'scroll'});
+  const line=x=>{const r=row(x,E('button',{className:'open',textContent:fav.has(x.id)?'★':'☆',onclick:()=>{fav.has(x.id)?fav.delete(x.id):fav.add(x.id);draw()}}));
+    r.querySelector('button:last-child').onclick=()=>{const i=recent.indexOf(x.id);if(i>=0)recent.splice(i,1);recent.unshift(x.id);recent.length=Math.min(recent.length,8);draw()};return r};
+  const draw=()=>{box.replaceChildren();
+    if(q){box.append(...S.filter(x=>hit(x,q)).map(line));return}
+    box.append(E('h3',{textContent:'★ お気に入り'}),...S.filter(x=>fav.has(x.id)).map(line),E('h3',{textContent:'最近開いた画面'}),...recent.map(id=>line(S.find(x=>x.id===id))))};
+  v.append(E('div',{className:'bar'},search(s=>{q=s;draw()},'他の画面を検索')),box);draw()}],
+];
+
+$('total').textContent=S.length;
+function show(i){
+  const [name,note,render]=D[i];
+  [...$('menu').children].forEach((b,n)=>b.className=n===i?'on':'');
+  $('note').textContent='案'+(i+1)+'：'+note;
+  $('view').replaceChildren();render($('view'));
+  history.replaceState(null,'','#'+(i+1));
+}
+D.forEach(([name],i)=>$('menu').append(E('button',{textContent:(i+1)+'. '+name,onclick:()=>show(i)})));
+show(Math.max(0,Math.min(D.length-1,(+location.hash.slice(1)||1)-1)));
+})();
+</script>
+</body>
+</html>

@@ -27,14 +27,18 @@
 ### ファイル構成
 
 ```
-screens/SCR-001/SCR-001.md
-screens/SCR-001/SCR-001.json
-screens/SCR-001/SCR-001-01.png
-screens/SCR-002/SCR-002.md
-screens/SCR-002/SCR-002.json
-screens/SCR-002/SCR-002-01.png
-screens/SCR-002/SCR-002-02.png
+screens/08_System/SYS01/SYS01S001/SYS01S001.md
+screens/08_System/SYS01/SYS01S001/SYS01S001.json
+screens/08_System/SYS01/SYS01S001/SYS01S001-01.png
+screens/01_Master/MST01/MST01S001/MST01S001.md
+screens/01_Master/MST01/MST01S001/MST01S001.json
+screens/01_Master/MST01/MST01S001/MST01S001-01.png
+screens/01_Master/MST01/MST01S001/MST01S001-02.png
 ```
+
+- 1画面を1フォルダーにし、**フォルダー名を画面ID**にする。MD・JSONのファイル名も画面IDに合わせる
+- `screens/` と画面IDフォルダーの間の分類フォルダー（`01_Master/MST01` など）は、名前・数・階層の深さを自由に決めてよい。ビューアは分類ごとに分けて表示する
+- 画面IDは、分類が違っても重複させない
 
 ### 管理内容
 
