@@ -37,6 +37,59 @@
 | `samples/viewer/` | 目次（`index.html`）と、設計書の種類ごとのHTML・CSS・JavaScript |
 | `docs/` | 規約・移行ルール・未解決事項・依頼プロンプト |
 
+## 設計書を手動で追加する
+
+### 一覧形式（表）の設計書
+
+例として「コード定義」を追加します。
+
+1. MDを作ります（`samples/md_document/コード定義/code-list.md`）。
+
+   ```markdown
+   # コード定義
+
+   | コードID | コード名 | 値 | 表示名 |
+   |---|---|---|---|
+   | C001 | 受注状態 | 1 | 受付済 |
+   ```
+
+2. `samples/viewer/api_list/api-list-viewer.html` を `samples/viewer/code_list/code-list-viewer.html` にコピーし、コピー先で次の3つをすべて置換します。
+
+   | 置換前 | 置換後 |
+   |---|---|
+   | `api-list` | `code-list` |
+   | `api_list` | `code_list` |
+   | `API一覧` | `コード定義` |
+
+3. `samples/md_document/viewer-map.md` に1行足します。
+
+   ```markdown
+   | code_list | コード定義 | code-list.md | code_list/code-list-viewer.html |
+   ```
+
+4. `samples/md_document/toc.md` の「コード定義」の行で、ビューア列を `-` から `code_list` に変えます（行が無ければ足します）。
+
+5. `samples/viewer/index.html` を再読み込みして、フォルダーを選び直します。「コード定義」の件数が `1` になれば完了です。
+
+`toc.md` や `viewer-map.md` が無いフォルダーでも使う場合は、`index.html` の `DEFAULT_MENU` と `DEFAULT_MAP` にも追加します。
+
+### そのほかの場合
+
+| 追加するもの | 手順 |
+|---|---|
+| 既存の一覧の行や列 | MDを直すだけ |
+| 画面設計書の画面 | `画面設計書/screens/SCR-004/` を作り、MD・JSON・PNGを置く |
+| 準備中のメニュー項目 | `toc.md` に行を足し、ビューア列を `-` にする |
+| 図など、表以外の形式 | 新しいHTMLを作り、上の手順3と4を行う |
+
+### うまくいかないとき
+
+| 症状 | 確認すること |
+|---|---|
+| 「準備中」のまま | `toc.md` と `viewer-map.md` のビューア名が一致しているか |
+| 件数が `−` | フォルダー名とファイル名が、対応表と一致しているか |
+| 開くと「ありません」と出る | HTML内の置換漏れがないか |
+
 ## ドキュメント
 
 - [docs/conventions.md](docs/conventions.md): MD・JSONの記述規約
