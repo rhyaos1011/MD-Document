@@ -2,9 +2,9 @@
 
 - `viewer/er/er-viewer.html`：白背景のローカルER図ビューア
 - `../テーブル一覧/table-list.md`：業務分類・テーブル一覧
-- `column-definitions.md`：全項目定義（図にはPK/FKだけ表示）
+- `column-definitions.md`：各テーブルのPK/FK（全項目はテーブル定義書に書く）
 - `er-relations.md`：リレーション定義
-- `AI依頼プロンプト.md`：別AIに渡す依頼文
+- `docs/prompts/er.md`（リポジトリ直下から）：別AIに旧設計書を移行させる依頼文
 
 使い方：Edgeで `viewer/er/er-viewer.html` を開き、「設計書フォルダー」で `md_document` フォルダーを選択してください。テーブルをクリックすると直接関連するテーブル・線が強調されます。データは架空のサンプルです。
 
