@@ -1,7 +1,7 @@
 # ビューア対応表
 
 設計書フォルダーと、表示に使うビューアの対応です。目次（`viewer/index.html`）と各ビューアがこの表を読みます。
-フォルダーは `工程/分類/設計書名` の階層にしています。移動や改名をする場合は、この表の「設計書フォルダー」も合わせてください。
+フォルダーは `工程/タスク/成果物` の階層にしています。移動や改名をする場合は、この表の「設計書フォルダー」も合わせてください。
 メニューに2回出る設計書（機能一覧、画面一覧など）は、実体を1か所に置き、同じフォルダーを読みます。
 
 - ビューア名: `toc.md` のビューア列に書く名前
@@ -15,18 +15,18 @@
 
 | ビューア名 | 設計書フォルダー | 対象ファイル | ビューアHTML |
 |---|---|---|---|
-| feature | 02.要件定義/業務機能定義/機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
-| function_doc | 02.要件定義/業務機能定義/機能定義書 | */*.md | doc/doc-viewer.html |
-| process_doc | 03.基本設計/処理設計/処理設計書 | */*.md | doc/doc-viewer.html |
-| screen_list | 02.要件定義/画面定義/画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
-| screen | 02.要件定義/画面定義/画面レイアウト定義書 | */*.json | screen/screen-design.html |
-| api_list | 03.基本設計/全体/API一覧 | api-list.md | api_list/api-list-viewer.html |
-| message_list | 03.基本設計/共通/メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
-| batch_list | 03.基本設計/全体/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
-| table_list | 03.基本設計/DB/テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
-| table_doc | 03.基本設計/DB/テーブル定義書 | *.md | doc/doc-viewer.html |
-| view_list | 03.基本設計/DB/View一覧 | view-list.md | view_list/view-list-viewer.html |
-| view_doc | 03.基本設計/DB/View定義書 | *.md | doc/doc-viewer.html |
-| crud | 03.基本設計/DB/CRUD図 | crud.md | crud/crud-viewer.html |
-| er | 03.基本設計/DB/ER図 | er-relations.md | er/er-viewer.html |
+| feature | 02.要件定義/2.2.a-1 業務機能定義/02_03_業務機能一覧 | feature-list.md | feature_list/feature-list-viewer.html |
+| function_doc | 02.要件定義/2.2.a-1 業務機能定義/02_04_業務機能定義書 | */*.md | doc/doc-viewer.html |
+| process_doc | 03.基本設計/3.2.b-2 イベント設計/03_18_更新処理設計書 | */*.md | doc/doc-viewer.html |
+| screen_list | 02.要件定義/2.2.a-2 画面定義/02_06_画面一覧 | screen-list.md | screen_list/screen-list-viewer.html |
+| screen | 02.要件定義/2.2.a-2 画面定義/02_07_画面レイアウト定義書 | */*.json | screen/screen-design.html |
+| api_list | 04.詳細設計/その他/API一覧 | api-list.md | api_list/api-list-viewer.html |
+| message_list | 03.基本設計/3.2.g-1 メッセージ設計/03_25_メッセージ一覧 | message-list.md | message_list/message-list-viewer.html |
+| batch_list | 04.詳細設計/その他/バッチ一覧 | batch-list.md | batch_list/batch-list-viewer.html |
+| table_list | 02.要件定義/2.2.c-3 テーブル定義/02_20_テーブル一覧 | table-list.md | table_list/table-list-viewer.html |
+| table_doc | 02.要件定義/2.2.c-3 テーブル定義/02_21_テーブル設計書 | *.md | doc/doc-viewer.html |
+| view_list | 03.基本設計/3.2.a-6 ビュー設計/03_13_ビュー一覧 | view-list.md | view_list/view-list-viewer.html |
+| view_doc | 03.基本設計/3.2.a-6 ビュー設計/03_14_ビュー設計書 | *.md | doc/doc-viewer.html |
+| crud | 03.基本設計/3.2.a-4 CRUD表作成/03_12_CRUD表 | crud.md | crud/crud-viewer.html |
+| er | 03.基本設計/3.2.a-1 テーブル設計/02_19_ER図 | er-relations.md | er/er-viewer.html |
 

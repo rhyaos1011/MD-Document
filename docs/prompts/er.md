@@ -1,7 +1,7 @@
 # 別AI向けプロンプト: ER図（テーブル定義）
 
 テーブル一覧・テーブル項目定義（Excel）を、**ER図ビューアが読む複数のMD** へ移行するためのプロンプトです。
-サンプルは `samples/md_document/03.基本設計/DB/ER図/` です。ビューア（HTML）は別に用意済みのため、**HTML は出力させません**。
+サンプルは `samples/md_document/03.基本設計/3.2.a-1 テーブル設計/02_19_ER図/` です。ビューア（HTML）は別に用意済みのため、**HTML は出力させません**。
 
 雛形（[_template.md](_template.md)）をもとに、この種類向けに作ったものです。共通部分（P2、P3、P6）は雛形と同じです。
 
@@ -110,9 +110,9 @@ ER図の元になるテーブル定義の移行を担当するアシスタント
 
 出力の見本です。次のファイルを貼ってください。
 
-- `samples/md_document/03.基本設計/DB/テーブル一覧/table-list.md`
-- `samples/md_document/03.基本設計/DB/ER図/column-definitions.md`
-- `samples/md_document/03.基本設計/DB/ER図/er-relations.md`
+- `samples/md_document/02.要件定義/2.2.c-3 テーブル定義/02_20_テーブル一覧/table-list.md`
+- `samples/md_document/03.基本設計/3.2.a-1 テーブル設計/02_19_ER図/column-definitions.md`
+- `samples/md_document/03.基本設計/3.2.a-1 テーブル設計/02_19_ER図/er-relations.md`
 
 ファイルごとにパスを書き、コードフェンスで囲んで貼ります。`er-viewer.html` は貼りません。
 

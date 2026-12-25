@@ -33,7 +33,7 @@
 
 | パス | 内容 |
 |---|---|
-| `samples/md_document/` | 設計書の正本（MD・JSON・PNG）。`工程/分類/設計書名` の階層のフォルダーと、目次の `toc.md`、対応表の `viewer-map.md` |
+| `samples/md_document/` | 設計書の正本（MD・JSON・PNG）。`工程/タスク/成果物` の階層のフォルダーと、目次の `toc.md`、対応表の `viewer-map.md` |
 | `samples/viewer/` | 目次（`index.html`）と、設計書の種類ごとのHTML・CSS・JavaScript |
 | `docs/` | 規約・移行ルール・未解決事項・依頼プロンプト |
 
@@ -43,7 +43,7 @@
 
 例として「コード定義」を追加します。
 
-1. MDを作ります（`samples/md_document/03.基本設計/共通/コード定義/code-list.md`）。
+1. MDを作ります（`samples/md_document/03.基本設計/3.2.a-2 コード定義/03_10_コード定義書/code-list.md`）。
 
    ```markdown
    # コード定義
@@ -64,7 +64,7 @@
 3. `samples/md_document/viewer-map.md` に1行足します。
 
    ```markdown
-   | code_list | 03.基本設計/共通/コード定義 | code-list.md | code_list/code-list-viewer.html |
+   | code_list | 03.基本設計/3.2.a-2 コード定義/03_10_コード定義書 | code-list.md | code_list/code-list-viewer.html |
    ```
 
 4. `samples/md_document/toc.md` の「コード定義」の行で、ビューア列を `-` から `code_list` に変えます（行が無ければ足します）。
@@ -78,10 +78,10 @@
 | 追加するもの | 手順 |
 |---|---|
 | 既存の一覧の行や列 | MDを直すだけ |
-| 機能定義書（1件につき1フォルダー） | `02.要件定義/業務機能定義/機能定義書/01_MasterData/MST03_XXX/` を作り、MD（名前は任意）を置く |
-| 処理設計書（1件につき1フォルダー） | `03.基本設計/処理設計/処理設計書/01_MasterData/MST03_XXX/` を作り、MD（名前は任意）を置く |
-| テーブル定義書・View定義書 | `03.基本設計/DB/テーブル定義書/` などの直下に、`物理名.md` を置く |
-| 画面設計書の画面 | `02.要件定義/画面定義/画面レイアウト定義書/01_Master/MST01/MST01S003/` のように画面IDのフォルダーを作り、MD・JSON・PNGを置く（分類フォルダーは自由。画面IDは重複させない） |
+| 機能定義書（1件につき1フォルダー） | `02.要件定義/2.2.a-1 業務機能定義/02_04_業務機能定義書/01_MasterData/MST03_XXX/` を作り、MD（名前は任意）を置く |
+| 処理設計書（1件につき1フォルダー） | `03.基本設計/3.2.b-2 イベント設計/03_18_更新処理設計書/01_MasterData/MST03_XXX/` を作り、MD（名前は任意）を置く |
+| テーブル定義書・View定義書 | `02.要件定義/2.2.c-3 テーブル定義/02_21_テーブル設計書/` などの直下に、`物理名.md` を置く |
+| 画面設計書の画面 | `02.要件定義/2.2.a-2 画面定義/02_07_画面レイアウト定義書/01_Master/MST01/MST01S003/` のように画面IDのフォルダーを作り、MD・JSON・PNGを置く（分類フォルダーは自由。画面IDは重複させない） |
 | 準備中のメニュー項目 | `toc.md` に行を足し、ビューア列を `-` にする |
 | 新しい種類の設計書 | 下の「新しい種類の設計書」を参照 |
 
@@ -98,7 +98,7 @@
 
 手順は次のとおりです。
 
-1. 設計書フォルダー（`工程/分類/設計書名`）にMDを作ります。必要に応じて、PNGやJSONも置きます
+1. 設計書フォルダー（`工程/タスク/成果物`）にMDを作ります。必要に応じて、PNGやJSONも置きます
 2. 新しいHTMLが要る場合は、そのMDを読んで表示するHTMLを `samples/viewer/` に作ります（依頼プロンプトは [docs/prompts/new-viewer.md](docs/prompts/new-viewer.md)）
 3. `samples/md_document/viewer-map.md` に1行足します
 4. `samples/md_document/toc.md` の該当行のビューア列に、ビューア名を書きます

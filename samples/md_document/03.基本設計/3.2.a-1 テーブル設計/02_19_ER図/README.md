@@ -1,7 +1,7 @@
 # ER図サンプル
 
 - `viewer/er/er-viewer.html`：白背景のローカルER図ビューア
-- `../テーブル一覧/table-list.md`：業務分類・テーブル一覧
+- `../../../02.要件定義/2.2.c-3 テーブル定義/02_20_テーブル一覧/table-list.md`：業務分類・テーブル一覧
 - `column-definitions.md`：各テーブルのPK/FK（全項目はテーブル定義書に書く）
 - `er-relations.md`：リレーション定義
 - `docs/prompts/er.md`（リポジトリ直下から）：別AIに旧設計書を移行させる依頼文

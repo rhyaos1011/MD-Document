@@ -1,7 +1,7 @@
 # 別AI向けプロンプト: CRUD図
 
 CRUD図（機能とテーブルの対応表。Excel）を、**CRUD定義のMD** へ移行するためのプロンプトです。
-サンプルは `samples/md_document/03.基本設計/DB/CRUD図/` です。機能一覧、テーブル一覧が旧設計書に含まれている場合は、それらも同じ依頼で出力します。
+サンプルは `samples/md_document/03.基本設計/3.2.a-4 CRUD表作成/03_12_CRUD表/` です。機能一覧、テーブル一覧が旧設計書に含まれている場合は、それらも同じ依頼で出力します。
 
 雛形（[_template.md](_template.md)）をもとに、この種類向けに作ったものです。共通部分（P2、P3、P6）は雛形と同じです。
 
@@ -105,9 +105,9 @@ CRUD図の移行を担当するアシスタントです。
 
 出力の見本です。次のファイルを貼ってください。
 
-- `samples/md_document/03.基本設計/DB/CRUD図/crud.md`
-- `samples/md_document/03.基本設計/DB/CRUD図/function-list.md`
-- `samples/md_document/03.基本設計/DB/テーブル一覧/table-list.md`
+- `samples/md_document/03.基本設計/3.2.a-4 CRUD表作成/03_12_CRUD表/crud.md`
+- `samples/md_document/03.基本設計/3.2.a-4 CRUD表作成/03_12_CRUD表/function-list.md`
+- `samples/md_document/02.要件定義/2.2.c-3 テーブル定義/02_20_テーブル一覧/table-list.md`
 
 ファイルごとにパスを書き、コードフェンスで囲んで貼ります。
 
